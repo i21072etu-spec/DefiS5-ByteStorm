@@ -6,7 +6,9 @@ services:
       POSTGRES_USER: bytestorm
       POSTGRES_PASSWORD: bytestorm
     ports:
-      - "127.0.0.1:5432:5432"   # local only: never expose Postgres on a VPS
+      # Local only: never expose Postgres on a VPS. DB_PORT (in .env) picks the host
+      # port when 5432 is already taken by another Postgres.
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
