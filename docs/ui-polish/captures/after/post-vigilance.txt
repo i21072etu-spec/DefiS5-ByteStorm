@@ -1,0 +1,20 @@
+█████████████████████████
+██   ✔  VIGILANCE OK   ██
+█████████████████████████
+
+  Score : 3/3
+
+  ✔ Question 1 : b
+  ✔ Question 2 : a
+  ✔ Question 3 : a
+
+  ● Rapport transmis au QG (Star Command).
+
+  Le site web affiche déjà ce résultat (rafraîchi toutes les 5 s) :
+  http://127.0.0.1:8100/qg
+
+────────────────────────────────────────────────────────────────────────────────
+  curl -sL http://127.0.0.1:8100/vigilance                          Nouveau test
+  curl -sL http://127.0.0.1:8100/qg                                Rapport au QG
+  curl -sL http://127.0.0.1:8100/cockpit                         Tableau de bord
+  curl -sL http://127.0.0.1:8100/                                        Accueil

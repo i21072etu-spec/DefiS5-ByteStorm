@@ -1,0 +1,28 @@
+[1;36mNAMIB · MISSIONS DU 03/12[0m                                             [90m2/7 faites[0m
+
+  [33m███████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m  2/7 tâches (29 %)
+
+[1;36m  SANTÉ[0m[90m  1/2[0m
+  [32m[x][0m   21  [2mBilan de santé du matin (pouls, tension, poids)[0m[32m  ✔ 23:07[0m
+  [90m[ ][0m   22  Prélèvement salivaire, protocole IDEE
+
+[1;36m  MAINTENANCE[0m[90m  1/2[0m
+  [32m[x][0m   23  [2mNettoyer les panneaux solaires[0m[32m  ✔ 23:12[0m[33m · via terminal[0m
+  [90m[ ][0m   24  Vérifier l'éolienne et ses haubans
+
+[1;36m  SÉCURITÉ[0m[90m  0/2[0m
+  [90m[ ][0m   25  Contrôler la filtration d'eau
+  [90m[ ][0m   27  Recharger et tester la balise de détresse
+
+[1;36m  CAMP[0m[90m  0/1[0m
+  [90m[ ][0m   26  Ronde du camp avec le robot CH2019
+
+[1mValider une tâche (ex. n°22) :[0m
+[36m  curl -d "fait=1" http://127.0.0.1:8100/missions/22[0m
+[90m  Un autre jour : ajoutez ?jour=AAAA-MM-JJ à l'adresse.[0m
+
+[90m────────────────────────────────────────────────────────────────────────────────[0m
+  [36mcurl -sL http://127.0.0.1:8100/missions/22[0m[90m                  Détail de la tâche[0m
+  [36mcurl -sL http://127.0.0.1:8100/sortie[0m[90m                      Paquetage de sortie[0m
+  [36mcurl -sL http://127.0.0.1:8100/cockpit[0m[90m                         Tableau de bord[0m
+  [36mcurl -sL http://127.0.0.1:8100/[0m[90m                                        Accueil[0m[0m

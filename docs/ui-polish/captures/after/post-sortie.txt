@@ -1,0 +1,19 @@
+█████████████████████████████
+██   ✔  OBJET MIS À JOUR   ██
+█████████████████████████████
+
+  OBJET     NOM                            ICI CHARGE         MIN
+  telephone Téléphone satellite             ✔  ████████  95 % 70 %  via terminal
+
+  Paquetage : ✘ SORTIE DÉCONSEILLÉE
+  Encore à régler :
+  Manquant : Trousse de secours
+
+  Visible aussi sur le site web :
+  http://127.0.0.1:8100/sortie
+
+────────────────────────────────────────────────────────────────────────────────
+  curl -sL http://127.0.0.1:8100/sortie                        Tout le paquetage
+  curl -sL http://127.0.0.1:8100/missions                         Tâches du jour
+  curl -sL http://127.0.0.1:8100/cockpit                         Tableau de bord
+  curl -sL http://127.0.0.1:8100/                                        Accueil

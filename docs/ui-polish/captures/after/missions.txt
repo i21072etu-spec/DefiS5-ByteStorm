@@ -1,0 +1,28 @@
+NAMIB · MISSIONS DU 03/12                                             2/7 faites
+
+  ███████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  2/7 tâches (29 %)
+
+  SANTÉ  1/2
+  [x]   21  Bilan de santé du matin (pouls, tension, poids)  ✔ 23:07
+  [ ]   22  Prélèvement salivaire, protocole IDEE
+
+  MAINTENANCE  1/2
+  [x]   23  Nettoyer les panneaux solaires  ✔ 23:12 · via terminal
+  [ ]   24  Vérifier l'éolienne et ses haubans
+
+  SÉCURITÉ  0/2
+  [ ]   25  Contrôler la filtration d'eau
+  [ ]   27  Recharger et tester la balise de détresse
+
+  CAMP  0/1
+  [ ]   26  Ronde du camp avec le robot CH2019
+
+Valider une tâche (ex. n°22) :
+  curl -d "fait=1" http://127.0.0.1:8100/missions/22
+  Un autre jour : ajoutez ?jour=AAAA-MM-JJ à l'adresse.
+
+────────────────────────────────────────────────────────────────────────────────
+  curl -sL http://127.0.0.1:8100/missions/22                  Détail de la tâche
+  curl -sL http://127.0.0.1:8100/sortie                      Paquetage de sortie
+  curl -sL http://127.0.0.1:8100/cockpit                         Tableau de bord
+  curl -sL http://127.0.0.1:8100/                                        Accueil

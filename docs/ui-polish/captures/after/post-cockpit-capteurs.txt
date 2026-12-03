@@ -1,0 +1,25 @@
+████████████████████████████████
+██   ▲  1 ALERTE DÉCLENCHÉE   ██
+████████████████████████████████
+
+  Mesure reçue à 23:17
+  Température                52 °C ▲
+  ███████████████│█░░░  DANGER
+  État : [DANGER]
+
+┌─ NOUVELLE ALERTE n°16 ───────────────────────────────────────────────────────┐
+│ ALERTE CHALEUR : 52 °C                                                       │
+│ Température 52 °C : danger, mettez-vous à l'ombre et hydratez-vous           │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+Acquitter :
+  curl -d "ack=1" http://127.0.0.1:8100/cockpit/alertes/16
+
+  Visible aussi sur le cockpit du site web :
+  http://127.0.0.1:8100/cockpit
+
+────────────────────────────────────────────────────────────────────────────────
+  curl -sL http://127.0.0.1:8100/cockpit                         Tableau de bord
+  curl -sL http://127.0.0.1:8100/cockpit/alertes                         Alertes
+  curl -sL http://127.0.0.1:8100/cockpit/capteurs                   Autre mesure
+  curl -sL http://127.0.0.1:8100/                                        Accueil

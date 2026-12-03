@@ -8,17 +8,19 @@ from collections.abc import Iterator
 
 from terminal.banner import BANNER as BANNER_LINES
 from terminal.banner import banner
-from terminal.render import WIDTH, box, fit80, footer, paint, pad, status_badge, wrap
+from terminal.render import (WIDTH, box, fit80, footer, header, paint, pad, plural, status_badge,
+                             wrap)
 
+# Descriptions stay short so each route fits on one line of the box with the real site URL.
 ROUTES = [
-    ("/cockpit", "Tableau de bord : capteurs, météo, alertes"),
+    ("/cockpit", "Capteurs, météo, alertes"),
     ("/cockpit/alertes", "Alertes en cours"),
-    ("/cockpit/itineraire", "Itinéraire et carte"),
+    ("/cockpit/itineraire", "Carte du trajet"),
+    ("/cockpit/capteurs", "Simuler un capteur"),
     ("/missions", "Tâches du jour"),
     ("/sortie", "Paquetage de sortie"),
     ("/vigilance", "Test de vigilance"),
-    ("/qg", "Rapport au QG, Star Command"),
-    ("/aide", "Aide et actions"),
+    ("/qg", "Rapport au QG"),
 ]
 
 ACTIONS = [
@@ -61,13 +63,29 @@ def _status_line(name: str, status: str, text: str, *, color: bool) -> str:
     return f"  {paint(pad(name, 10), 'bold', color=color)} {badge} {text}"
 
 
+def _temperature(c: dict) -> str:
+    """'47.2 °C', plus a reason word when the temperature itself causes the status."""
+    if c.get("temperature") is None:
+        return "--"
+    text = f"{c['temperature']:.1f} °C"
+    if c["status"] == "danger" and not c["danger_alerts"]:
+        text += " critique"
+    elif c["status"] == "warning" and not c["active_alerts"]:
+        text += " élevée"
+    return text
+
+
+def _alerts_text(c: dict) -> str:
+    if not c["active_alerts"]:
+        return "aucune alerte active"
+    text = plural(c["active_alerts"], "alerte active", "alertes actives")
+    if c["danger_alerts"]:
+        text += f" dont {c['danger_alerts']} danger"
+    return text
+
+
 def _module_lines(summaries: dict, *, color: bool) -> list[str]:
     c, m, v = summaries["cockpit"], summaries["missions"], summaries["vigilance"]
-
-    temp = "--" if c.get("temperature") is None else f"{c['temperature']:.1f} °C"
-    alerts = f"{c['active_alerts']} alerte(s) active(s)"
-    if c["danger_alerts"]:
-        alerts += f" dont {c['danger_alerts']} danger"
 
     tasks_ok = m["tasks_total"] and m["tasks_done"] == m["tasks_total"]
     m_status = "ok" if tasks_ok and m["pack_ready"] else "warning"
@@ -76,14 +94,51 @@ def _module_lines(summaries: dict, *, color: bool) -> list[str]:
     if v["status"] == "inconnu":
         vig = "aucun test aujourd'hui"
     else:
-        vig = f"dernier test {v['last_score']}/{v['last_total']}, {v['tests_today']} aujourd'hui"
+        vig = (f"dernier test {v['last_score']}/{v['last_total']} · "
+               f"{plural(v['tests_today'], 'test', 'tests')} aujourd'hui")
 
     return [
-        _status_line("COCKPIT", c["status"], f"{temp} · {alerts}", color=color),
+        _status_line("COCKPIT", c["status"], f"{_temperature(c)} · {_alerts_text(c)}", color=color),
         _status_line("MISSIONS", m_status, f"{m['tasks_done']}/{m['tasks_total']} tâches · {pack}",
                      color=color),
         _status_line("VIGILANCE", v["status"], vig, color=color),
     ]
+
+
+def _next_action(summaries: dict) -> tuple[str, str | None]:
+    """The single most urgent thing to do, with the page that does it (first rule wins)."""
+    c, m, v = summaries["cockpit"], summaries["missions"], summaries["vigilance"]
+    if c["danger_alerts"] > 0:
+        return "Acquitter l'alerte danger", "/cockpit/alertes"
+    if c["status"] == "danger":
+        return "Se mettre à l'ombre et boire 50 cl", "/cockpit"
+    if v["status"] in ("danger", "fatigue"):
+        return "Refaire le test de vigilance", "/vigilance"
+    if not v.get("tests_today"):
+        return "Passer le test de vigilance", "/vigilance"
+    if not m["pack_ready"]:
+        return "Compléter le paquetage", "/sortie"
+    left = m["tasks_total"] - m["tasks_done"]
+    if left > 0:
+        return f"Valider les tâches ({plural(left, 'restante', 'restantes')})", "/missions"
+    return "Rien d'urgent", None
+
+
+def _next_action_lines(summaries: dict, *, color: bool, base: str) -> list[str]:
+    text, path = _next_action(summaries)
+    lines = [paint("  À FAIRE MAINTENANT", "bold", "yellow", color=color) + "  "
+             + paint(text, "bold", color=color)]
+    if path:
+        lines.append(paint(f"  curl -sL {base}{path}", "cyan", color=color))
+    return lines
+
+
+def _size_line(lines: list[str], *, color: bool) -> str:
+    """Weight of the page in KB (UTF-8), French decimal comma; counts this line approximately."""
+    text = "Cette page : {} Ko · lisible par liaison satellite."
+    size = len(fit80(lines).encode("utf-8")) + len(text.encode("utf-8")) + 4
+    kb = f"{size / 1000:.1f}".replace(".", ",")
+    return "  " + paint(text.format(kb), "gray", color=color)
 
 
 def home(summaries: dict, *, color: bool, base: str) -> str:
@@ -92,16 +147,20 @@ def home(summaries: dict, *, color: bool, base: str) -> str:
     lines += ["", paint("  ÉTAT", "bold", "cyan", color=color)]
     lines += _module_lines(summaries, color=color)
     lines.append("")
+    lines += _next_action_lines(summaries, color=color, base=base)
+    lines.append("")
     body = []
     for path, desc in ROUTES:
-        body += _command_lines(f"curl -sL {base}{path}", desc, color=color)
+        # One line per route: with a very long site URL the description is dropped.
+        body += _command_lines(f"curl -sL {base}{path}", desc, color=color)[:1]
     lines += box("COMMANDES", body, color=color)
     lines += footer([("/aide", "Aide : toutes les actions")], color=color, base=base)
+    lines.append(_size_line(lines, color=color))
     return fit80(lines)
 
 
 def help(*, color: bool, base: str) -> str:
-    lines = [paint("AIDE · NAMIB COCKPIT", "bold", "cyan", color=color), ""]
+    lines = header("AIDE", "pages et actions", color=color)
     pages = []
     for path, desc in ROUTES:
         pages += _command_lines(f"curl -sL {base}{path}", desc, color=color)
@@ -126,9 +185,11 @@ def help(*, color: bool, base: str) -> str:
 
 
 def error(message: str, status: int, *, color: bool, base: str) -> str:
-    body = wrap(message, INNER) + ["", "Les pages disponibles sont listées dans l'aide."]
-    lines = [""] + box(f"ERREUR {status}", body, color=color, style="red")
-    lines += footer([("/aide", "Aide"), ("/", "Accueil")], color=color, base=base)
+    body = wrap(message, INNER) + ["", "Essayez plutôt une de ces deux pages :"]
+    lines = header(f"ERREUR {status}", color=color)
+    lines += box(f"Code HTTP {status}", body, color=color, style="red")
+    lines += footer([("/aide", "Toutes les pages et actions"), ("/", "Accueil")],
+                    color=color, base=base)
     return fit80(lines)
 
 

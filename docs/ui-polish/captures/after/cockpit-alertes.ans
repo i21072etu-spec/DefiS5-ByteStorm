@@ -1,0 +1,23 @@
+[1;36mNAMIB · ALERTES[0m                                                    [90m2 actives / 3[0m
+
+  [31;1mDANGER   [0m [90m22:59[0m  [1mn°12 [0m serpent
+      CH2019 : serpent détecté à 40 m au nord-est du camp
+[31;1m      ● ACTIVE[0m[90m  (signalée par : capteur)[0m
+
+  [33;1mATTENTION[0m [90m22:47[0m  [1mn°11 [0m chaleur
+      Température au sol 47 °C : risque de coup de chaleur, buvez 50 cl
+[31;1m      ● ACTIVE[0m[90m  (signalée par : capteur)[0m
+
+  [36;1mINFO     [0m [90m11:17[0m  [1mn°9  [0m batterie
+      QrX16 : batterie à 64 %, recharge solaire en cours
+[32m      ✔ acquittée le 03/12 à 11:22[0m
+
+[1mAcquitter une alerte active :[0m
+[36m  curl -d "ack=1" http://127.0.0.1:8100/cockpit/alertes/12[0m
+[36m  curl -d "ack=1" http://127.0.0.1:8100/cockpit/alertes/11[0m
+
+[90m────────────────────────────────────────────────────────────────────────────────[0m
+  [36mcurl -sL http://127.0.0.1:8100/cockpit[0m[90m                         Tableau de bord[0m
+  [36mcurl -sL http://127.0.0.1:8100/cockpit/itineraire[0m[90m              Carte du trajet[0m
+  [36mcurl -sL http://127.0.0.1:8100/cockpit/capteurs[0m[90m             Simuler un capteur[0m
+  [36mcurl -sL http://127.0.0.1:8100/[0m[90m                                        Accueil[0m[0m

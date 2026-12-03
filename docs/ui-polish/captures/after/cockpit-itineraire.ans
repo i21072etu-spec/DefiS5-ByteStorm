@@ -1,0 +1,36 @@
+[1;36mNAMIB · ITINÉRAIRE[0m                                                    [90m2/4 étapes[0m
+
+  ┌──────────────────────────────────────────────────────────────────────┐ [1mN[0m
+  │[33m~[0m                                                    [33m~[0m                │ ↑
+  │                            [33m~[0m                                         │
+  │   [33m~[0m                                                 [32m•[0m[1m▲[0m[1m1[0m[33m~[0m             │
+  │                               [33m~[0m                   [32m•[0m[32m•[0m                 │
+  │      [33m~[0m                                         [32m•[0m[32m•[0m[32m•[0m        [33m~[0m          │
+  │                                  [33m~[0m           [32m•[0m[32m•[0m                      │
+  │         [33m~[0m                                 [32m•[0m[32m•[0m[32m•[0m                [33m~[0m       │
+  │                                     [33m~[0m   [32m•[0m[32m•[0m                           │
+  │            [33m~[0m                         [32m•[0m[32m•[0m[32m•[0m                        [33m~[0m    │
+  │                                    [32m•[0m[32m•[0m  [33m~[0m                             │
+  │               [33m~[0m                 [32m•[0m[32m•[0m[32m•[0m                                [33m~[0m │
+  │                               [32m•[0m[32m•[0m          [33m~[0m                          │
+  │                  [33m~[0m[90m·[0m[33m○[0m[1m3[0m[90m·[0m[90m·[0m[90m·[0m[90m·[0m[90m·[0m[90m·[0m[90m·[0m[32m●[0m[1m2[0m                                       │
+  │                ○[1m4[0m[90m·[0m                           [33m~[0m                       │
+  │                     [33m~[0m                                                │
+  └──────────────────────────────────────────────────────────────────────┘
+   [90m├────────┤[0m[90m ≈ 14 km[0m
+  [1m▲[0m camp   [32m●[0m atteinte   [33m○[0m prochaine   [32m•[0m parcouru   [90m·[0m à parcourir   [33m~[0m dunes
+
+[1m  ÉTAPE                                  LAT.     LON.  TRONÇON  ÉTAT[0m
+  1. Camp de base (Sesriem)         [90m  -24.486   15.801[0m   départ  [32m✔ atteinte[0m
+  2. Dune 45                        [90m  -24.733   15.470[0m    43 km  [32m✔ atteinte[0m
+  3. Hélisurface de Sossusvlei      [90m  -24.728   15.342[0m    13 km  [33;1m○ prochaine[0m
+  4. Deadvlei                       [90m  -24.759   15.295[0m     6 km  [90m○ à venir[0m
+
+  Distance totale : [1m62 km[0m · reste 19 km
+  Prochaine étape : [1mHélisurface de Sossusvlei[0m à 13 km
+
+[90m────────────────────────────────────────────────────────────────────────────────[0m
+  [36mcurl -sL http://127.0.0.1:8100/cockpit[0m[90m                         Tableau de bord[0m
+  [36mcurl -sL http://127.0.0.1:8100/cockpit/alertes[0m[90m                         Alertes[0m
+  [36mcurl -sL http://127.0.0.1:8100/cockpit/capteurs[0m[90m             Simuler un capteur[0m
+  [36mcurl -sL http://127.0.0.1:8100/[0m[90m                                        Accueil[0m[0m

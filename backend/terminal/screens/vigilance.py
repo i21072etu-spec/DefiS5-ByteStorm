@@ -3,7 +3,8 @@
 Screens: test, test_result, hq (CONTRACT section 6).
 """
 
-from terminal.render import WIDTH, bar, box, fit80, footer, paint, pad, status_badge, table, wrap
+from terminal.render import (WIDTH, bar, box, fit80, footer, header, paint, pad, plural, status_badge,
+                             table, verdict, wrap)
 
 KIND_LABEL = {"attention": "Attention", "calcul": "Calcul", "logique": "Logique"}
 LEVEL_LABEL = {"ok": "OK", "fatigue": "Fatigue", "danger": "Danger", "inconnu": "Inconnu"}
@@ -42,18 +43,14 @@ def _command(data: str, url: str, *, color: bool) -> list[str]:
 
 def _verdict(level: str, *, color: bool) -> list[str]:
     text, style = VERDICT.get(level, VERDICT["danger"])
-    inner = f"   {text}   "
-    edge = "█" * (len(inner) + 4)
-    return [paint(edge, style, color=color),
-            paint("██", style, color=color) + paint(inner, style, "bold", color=color)
-            + paint("██", style, color=color),
-            paint(edge, style, color=color)]
+    return verdict(text, style, color=color)
 
 
 def test(t: dict, *, color: bool, base: str) -> str:
-    lines = [paint("TEST DE VIGILANCE", "bold", "cyan", color=color),
-             paint("Trois questions rapides. Le QG est prévenu si la vigilance baisse.", "gray", color=color),
-             ""]
+    lines = header("TEST DE VIGILANCE", f"{plural(t['total'], 'question', 'questions')} · 15 min",
+                   color=color)
+    lines += [paint("Trois questions rapides. Le QG est prévenu si la vigilance baisse.", "gray", color=color),
+              ""]
     for q in t["questions"]:
         body = wrap(q["text"], INNER) + [""]
         body += [f"{paint(c['letter'] + ')', 'bold', 'yellow', color=color)} {c['text']}" for c in q["choices"]]
@@ -62,13 +59,13 @@ def test(t: dict, *, color: bool, base: str) -> str:
     lines += ["", paint("Répondre (remplacez chaque ? par a, b ou c) :", "bold", color=color)]
     marks = ",".join("?" * t["total"])
     lines += _command(f"reponses={marks}&test={t['test_id']}", f"{base}/vigilance", color=color)
-    lines += [paint("  Ce test est valable 15 minutes.", "gray", color=color)]
+    lines += [paint("  Ce test est valable 15 minutes.", "gray", color=color), ""]
     lines += footer(NAV[1:], color=color, base=base)
     return fit80(lines)
 
 
 def test_result(res: dict, *, color: bool, base: str) -> str:
-    lines = [""] + _verdict(res["level"], color=color) + [""]
+    lines = _verdict(res["level"], color=color) + [""]
     lines.append(paint(f"  Score : {res['score']}/{res['total']}", "bold", color=color))
     lines.append("")
     for d in res["details"]:
@@ -85,12 +82,33 @@ def test_result(res: dict, *, color: bool, base: str) -> str:
         style = "red" if alert["level"] == "danger" else "yellow"
         lines.append(paint(f"  ▲ Alerte envoyée au cockpit (n°{alert['id']}) :", style, "bold", color=color))
         lines += [paint(f"    {line}", style, color=color) for line in wrap(alert["message"], WIDTH - 4)]
-        lines += ["", paint("  Acquitter l'alerte :", "bold", color=color)]
+        lines += ["", paint("Acquitter l'alerte :", "bold", color=color)]
         lines += _command("ack=1", f"{base}/cockpit/alertes/{alert['id']}", color=color)
     lines += ["", paint("  Le site web affiche déjà ce résultat (rafraîchi toutes les 5 s) :", "gray", color=color),
-              paint(f"  {base}/qg", "underline", color=color)]
+              paint(f"  {base}/qg", "underline", color=color), ""]
     lines += footer(NAV, color=color, base=base)
     return fit80(lines)
+
+
+def _temperature(c: dict) -> str:
+    """Same wording as the home screen: a reason word when the temperature is the cause."""
+    if c.get("temperature") is None:
+        return "--"
+    text = f"{c['temperature']:.1f} °C"
+    if c["status"] == "danger" and not c["danger_alerts"]:
+        text += " critique"
+    elif c["status"] == "warning" and not c["active_alerts"]:
+        text += " élevée"
+    return text
+
+
+def _alerts_text(c: dict) -> str:
+    if not c["active_alerts"]:
+        return "aucune alerte active"
+    text = plural(c["active_alerts"], "alerte active", "alertes actives")
+    if c["danger_alerts"]:
+        text += f" dont {c['danger_alerts']} danger"
+    return text
 
 
 def _module_line(name: str, status: str, text: str, *, color: bool) -> str:
@@ -108,16 +126,23 @@ def hq(report: dict, *, color: bool, base: str) -> str:
         f"  {e['day']}/{e['days_total']}",
         f"Vigilance   : {status_badge(report['status'], color=color)}",
     ]
-    lines = [""] + box("STAR COMMAND · RAPPORT AU QG", head, color=color, style="magenta") + [""]
+    lines = header("RAPPORT AU QG", f"jour {e['day']}/{e['days_total']}", color=color)
+    lines += box("STAR COMMAND", head, color=color, style="cyan") + [""]
 
-    temp = "--" if c.get("temperature") is None else f"{c['temperature']:.1f} °C"
     tasks_ok = m["tasks_total"] and m["tasks_done"] == m["tasks_total"]
+    last = report.get("last_test")
+    if last:
+        vig = (f"dernier test {last['score']}/{last['total']} le {_date_time(last['created_at'])}"
+               f" · {SOURCE_LABEL.get(last['source'], last['source'])}")
+    else:
+        vig = "aucun test aujourd'hui"
     lines += [
         paint("  SYNTHÈSE", "bold", "cyan", color=color),
-        _module_line("COCKPIT", c["status"], f"{temp} · {c['active_alerts']} alerte(s) active(s)", color=color),
+        _module_line("COCKPIT", c["status"], f"{_temperature(c)} · {_alerts_text(c)}", color=color),
         _module_line("MISSIONS", "ok" if tasks_ok and m["pack_ready"] else "warning",
                      f"{m['tasks_done']}/{m['tasks_total']} tâches · "
                      + ("paquetage prêt" if m["pack_ready"] else "paquetage incomplet"), color=color),
+        _module_line("VIGILANCE", report["status"], vig, color=color),
         "",
         paint("  HISTORIQUE DES TESTS", "bold", "cyan", color=color),
     ]
@@ -133,7 +158,8 @@ def hq(report: dict, *, color: bool, base: str) -> str:
                                                  widths=[12, 6, 8, 14])]
     else:
         lines.append(paint("  Aucun test pour l'instant.", "gray", color=color))
-    lines += ["", paint("Faire un test :", "bold", color=color),
-              paint(f"  curl -sL {base}/vigilance", "cyan", color=color)]
-    lines += footer(NAV[2:], color=color, base=base)
+    lines += ["", paint("Faire un nouveau test :", "bold", color=color),
+              paint(f"  curl -sL {base}/vigilance", "cyan", color=color), ""]
+    lines += footer([("/cockpit", "Tableau de bord"), ("/missions", "Tâches du jour"), ("/", "Accueil")],
+                    color=color, base=base)
     return fit80(lines)

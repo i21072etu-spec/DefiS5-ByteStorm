@@ -1,0 +1,34 @@
+NAMIB · TEST DE VIGILANCE                                   3 questions · 15 min
+
+Trois questions rapides. Le QG est prévenu si la vigilance baisse.
+
+┌─ Question 1/3 · Attention ───────────────────────────────────────────────────┐
+│ Combien de fois la lettre « a » apparaît-elle dans le mot « caravane » ?     │
+│                                                                              │
+│ a) 2                                                                         │
+│ b) 3                                                                         │
+│ c) 4                                                                         │
+└──────────────────────────────────────────────────────────────────────────────┘
+┌─ Question 2/3 · Calcul ──────────────────────────────────────────────────────┐
+│ Vous marchez à 4 km/h. Combien de temps pour parcourir 10 km ?               │
+│                                                                              │
+│ a) 2 h 30                                                                    │
+│ b) 2 h                                                                       │
+│ c) 3 h                                                                       │
+└──────────────────────────────────────────────────────────────────────────────┘
+┌─ Question 3/3 · Logique ─────────────────────────────────────────────────────┐
+│ À quel moment de la journée votre ombre est-elle la plus courte ?            │
+│                                                                              │
+│ a) À midi                                                                    │
+│ b) Le matin                                                                  │
+│ c) Le soir                                                                   │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+Répondre (remplacez chaque ? par a, b ou c) :
+  curl -d "reponses=?,?,?&test=4-3-11" http://127.0.0.1:8100/vigilance
+  Ce test est valable 15 minutes.
+
+────────────────────────────────────────────────────────────────────────────────
+  curl -sL http://127.0.0.1:8100/qg                                Rapport au QG
+  curl -sL http://127.0.0.1:8100/cockpit                         Tableau de bord
+  curl -sL http://127.0.0.1:8100/                                        Accueil

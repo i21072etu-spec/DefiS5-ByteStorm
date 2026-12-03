@@ -1,0 +1,29 @@
+[1;36mNAMIB · RAPPORT AU QG[0m                                                [90mjour 16/121[0m
+
+[36m┌─ [0m[1mSTAR COMMAND[0m[36m ───────────────────────────────────────────────────────────────┐[0m
+[36m│[0m Explorateur : [1mStéphane Lévin[0m                                                 [36m│[0m
+[36m│[0m Mission     : Seul dans le Namib                                             [36m│[0m
+[36m│[0m Jour        : [33m█████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m  16/121               [36m│[0m
+[36m│[0m Vigilance   : [33;1m[ATTENTION][0m                                                    [36m│[0m
+[36m└──────────────────────────────────────────────────────────────────────────────┘[0m
+
+[1;36m  SYNTHÈSE[0m
+  [1mCOCKPIT   [0m [31;1m[DANGER][0m     47.2 °C · 2 alertes actives dont 1 danger
+  [1mMISSIONS  [0m [33;1m[ATTENTION][0m  2/7 tâches · paquetage incomplet
+  [1mVIGILANCE [0m [33;1m[ATTENTION][0m  dernier test 2/3 le 03/12 23:15 · via terminal
+
+[1;36m  HISTORIQUE DES TESTS[0m
+  [1mDate          Score   Niveau    Source[0m
+  [90m──────────────────────────────────────────────[0m
+  03/12 23:15   2/3     [33mFatigue[0m   [33mvia terminal[0m
+  03/12 22:55   3/3     [32mOK[0m        site web
+  03/12 13:47   3/3     [32mOK[0m        site web
+  03/12 07:17   1/3     [31mDanger[0m    site web
+
+[1mFaire un nouveau test :[0m
+[36m  curl -sL http://127.0.0.1:8100/vigilance[0m
+
+[90m────────────────────────────────────────────────────────────────────────────────[0m
+  [36mcurl -sL http://127.0.0.1:8100/cockpit[0m[90m                         Tableau de bord[0m
+  [36mcurl -sL http://127.0.0.1:8100/missions[0m[90m                         Tâches du jour[0m
+  [36mcurl -sL http://127.0.0.1:8100/[0m[90m                                        Accueil[0m[0m

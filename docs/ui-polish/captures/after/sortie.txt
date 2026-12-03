@@ -1,0 +1,32 @@
+NAMIB · PAQUETAGE DE SORTIE                                          2 problèmes
+
+████████████████████████████████
+██   ✘  SORTIE DÉCONSEILLÉE   ██
+████████████████████████████████
+
+  OBJET     NOM                            ICI CHARGE         MIN
+  Communication
+  radio-sat Radio satellite Iridium         ✔  ███████░  90 % 80 %
+  telephone Téléphone satellite             ✔  ████░░░░  45 % 70 %
+  Eau
+  eau       Eau (6 L)                       ✔  —              —
+  Vivres
+  vivres    Rations lyophilisées (2 jours)  ✔  —              —
+  Sécurité
+  balise    Balise de détresse              ✔  ████████ 100 % 90 %
+  trousse   Trousse de secours              ✘  —              —
+  Technique
+  gps       GPS de randonnée                ✔  ████████ 100 % 50 %
+  lampe     Lampe frontale                  ✔  ██░░░░░░  30 % 20 %
+
+  Manquant : Trousse de secours
+  Charge insuffisante : Téléphone satellite
+
+Corriger (present=1|0, charge=0..100) :
+  curl -d "item=trousse&present=1" http://127.0.0.1:8100/sortie
+  curl -d "item=telephone&charge=95" http://127.0.0.1:8100/sortie
+
+────────────────────────────────────────────────────────────────────────────────
+  curl -sL http://127.0.0.1:8100/missions                         Tâches du jour
+  curl -sL http://127.0.0.1:8100/cockpit                         Tableau de bord
+  curl -sL http://127.0.0.1:8100/                                        Accueil

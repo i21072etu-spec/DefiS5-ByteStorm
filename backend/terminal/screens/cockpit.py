@@ -6,7 +6,8 @@ itinerary (CONTRACT section 6). Every line stays within 80 visible columns.
 
 import math
 
-from terminal.render import WIDTH, bar, box, fit80, footer, pad, paint, status_badge, wrap
+from terminal.render import (WIDTH, bar, box, fit80, footer, header, pad, paint, plural,
+                             status_badge, verdict, wrap)
 
 STATUS_STYLE = {"ok": "green", "warning": "yellow", "danger": "red", "info": "cyan"}
 LEVEL_LABEL = {"info": "INFO", "warning": "ATTENTION", "danger": "DANGER"}
@@ -25,20 +26,25 @@ GAUGE = {
     "batterie_robot": (0, 100),
 }
 
-# Same thresholds as CONTRACT 3.1 (frozen), shown by sensors_help.
+# Same thresholds and order as CONTRACT 3.1 (frozen), shown by sensors_help.
 SENSOR_HELP = [
     ("temperature", "Température", "°C", ">= 45", ">= 50", "chaleur"),
-    ("humidite", "Hygrométrie", "%", "-", "-", "-"),
-    ("vent", "Vent", "km/h", ">= 50", ">= 70", "orage"),
-    ("frequence_cardiaque", "Fréq. cardiaque", "bpm", ">= 130", ">= 150", "chaleur"),
     ("hydratation", "Hydratation", "%", "<= 50", "<= 35", "chaleur"),
+    ("frequence_cardiaque", "Fréq. cardiaque", "bpm", ">= 130", ">= 150", "chaleur"),
+    ("vent", "Vent", "km/h", ">= 50", ">= 70", "orage"),
     ("batterie_robot", "Batterie robot", "%", "<= 30", "<= 15", "batterie"),
+    ("humidite", "Hygrométrie", "%", "-", "-", "aucune"),
 ]
+
+# Warning threshold per sensor and the direction that is worse ("up" or "down"),
+# from the table above. Drawn as "│" inside the gauge.
+WARN = {kind: (float(warn[3:]), "up" if warn.startswith(">") else "down")
+        for kind, _, _, warn, _, _ in SENSOR_HELP if warn != "-"}
 
 NAV = [
     ("/cockpit", "Tableau de bord"),
     ("/cockpit/alertes", "Alertes"),
-    ("/cockpit/itineraire", "Itinéraire et carte"),
+    ("/cockpit/itineraire", "Carte du trajet"),
     ("/cockpit/capteurs", "Simuler un capteur"),
     ("/", "Accueil"),
 ]
@@ -71,28 +77,14 @@ def _num(value) -> str:
     return f"{int(value)}"
 
 
-def _command(data: str, url: str, color: bool, indent: str = "  ") -> list[str]:
+def _command(data: str, url: str, color: bool, indent: str = "  ",
+             width: int = WIDTH) -> list[str]:
     """`curl -d "..." url`, on two lines (shell `\\`) when too wide."""
     one = f'{indent}curl -d "{data}" {url}'
-    if len(one) <= WIDTH:
+    if len(one) <= width:
         return [paint(one, "cyan", color=color)]
     return [paint(f'{indent}curl -d "{data}" \\', "cyan", color=color),
             paint(f"{indent}     {url}", "cyan", color=color)]
-
-
-def _banner(text: str, style: str, color: bool) -> list[str]:
-    inner = f"   {text}   "
-    edge = "█" * (len(inner) + 4)
-    return [paint(edge, style, color=color),
-            paint("██", style, color=color) + paint(inner, style, "bold", color=color)
-            + paint("██", style, color=color),
-            paint(edge, style, color=color)]
-
-
-def _title(text: str, right: str, color: bool) -> list[str]:
-    gap = max(1, WIDTH - len(text) - len(right))
-    return [paint(text, "bold", "yellow", color=color) + " " * gap
-            + paint(right, "gray", color=color), ""]
 
 
 def _worst(statuses) -> str:
@@ -111,15 +103,26 @@ def _via(source: str, color: bool) -> str:
 
 # ---------------------------------------------------------------- dashboard
 
+def _gauge(r: dict, style: str, color: bool, width: int = 20) -> str:
+    """Bar of `width` cells with the warning threshold drawn as '│' at its position."""
+    lo, hi = GAUGE.get(r["kind"], (0, 100))
+    cells = bar(min(max(r["value"], lo), hi) - lo, hi - lo, width)
+    if r["kind"] not in WARN:
+        return paint(cells, style, color=color)
+    mark = min(width - 1, max(0, round(width * (WARN[r["kind"]][0] - lo) / (hi - lo))))
+    return (paint(cells[:mark], style, color=color) + paint("│", "bold", color=color)
+            + paint(cells[mark + 1:], style, color=color))
+
+
 def _reading_cell(r: dict, color: bool) -> list[str]:
-    """Two lines, at most 38 columns."""
+    """Two lines, at most 38 columns: label, value and worse-direction arrow; gauge and status."""
     style = STATUS_STYLE.get(r["status"], "white")
     value = f"{_num(r['value'])} {r['unit']}"
-    line1 = pad(_cut(r["label"], 22), 23) + paint(pad(value, 9, "right"), style, "bold", color=color)
-    lo, hi = GAUGE.get(r["kind"], (0, 100))
-    gauge = paint(bar(min(max(r["value"], lo), hi) - lo, hi - lo, 20), style, color=color)
-    line2 = gauge + "  " + paint(LEVEL_LABEL.get(r["status"], "OK") if r["status"] != "ok" else "OK",
-                                 style, color=color)
+    arrow = {"up": " ▲", "down": " ▼"}.get(WARN.get(r["kind"], (0, ""))[1], "")
+    line1 = (pad(_cut(r["label"], 22), 23) + paint(pad(value, 9, "right"), style, "bold", color=color)
+             + paint(arrow, "gray", color=color))
+    status = LEVEL_LABEL.get(r["status"], "OK") if r["status"] != "ok" else "OK"
+    line2 = _gauge(r, style, color) + "  " + paint(status, style, color=color)
     return [line1, line2]
 
 
@@ -134,48 +137,61 @@ def _readings_grid(readings: list[dict], color: bool) -> list[str]:
     return lines
 
 
+GAUGE_LEGEND = "  │ seuil d'alerte   ▲ danger si la valeur monte   ▼ danger si elle baisse"
+
+
 def _forecast(forecast: list[dict], color: bool) -> list[str]:
-    head = f"  {pad('JOUR', 7)}{pad('MIN', 7)}{pad('MAX', 7)}{pad('VENT', 10)}{pad('HUM.', 6)}PRÉVISION"
+    head = f"  {pad('JOUR', 7)}{pad('MIN', 5)}{pad('MAX', 5)}{pad('VENT', 9)}{pad('HUM.', 6)}PRÉVISION"
     lines = [paint(head, "bold", color=color)]
     for f in forecast:
         hot = "red" if f["t_max"] >= 50 else "yellow" if f["t_max"] >= 45 else "white"
-        windy = "red" if f["wind_kmh"] >= 50 else "white"
+        windy = "red" if f["wind_kmh"] >= 70 else "yellow" if f["wind_kmh"] >= 50 else "white"
         lines.append(
-            f"  {pad(_date(f['day']), 7)}{pad(_num(f['t_min']) + '°', 7)}"
-            + paint(pad(_num(f["t_max"]) + "°", 7), hot, color=color)
-            + paint(pad(_num(f["wind_kmh"]) + " km/h", 10), windy, color=color)
-            + pad(f"{f['humidity_pct']} %", 6) + _cut(f["summary"], 33)
+            f"  {pad(_date(f['day']), 7)}{pad(_num(f['t_min']) + '°', 5)}"
+            + paint(pad(_num(f["t_max"]) + "°", 5), hot, color=color)
+            + paint(pad(_num(f["wind_kmh"]) + " km/h", 9), windy, color=color)
+            + pad(f"{f['humidity_pct']} %", 6) + _cut(f["summary"], 44)
         )
     return lines
 
 
 def _alert_lines(a: dict, color: bool, width: int = 72) -> list[str]:
     head = (_level(a["level"], color) + " " + paint(_time(a["created_at"]), "gray", color=color)
-            + "  " + paint(f"n°{a['id']}", "bold", color=color) + "  "
+            + "  " + paint(pad(f"n°{a['id']}", 5), "bold", color=color) + " "
             + KIND_LABEL.get(a["kind"], a["kind"]))
     return [head] + ["    " + line for line in wrap(a["message"], width - 4)]
+
+
+def _most_severe(alerts: list[dict]) -> dict:
+    return next((a for a in alerts if a["level"] == "danger"), alerts[0])
 
 
 def dashboard(d: dict, *, color: bool, base: str) -> str:
     alerts = d["alerts_active"]
     status = _worst([r["status"] for r in d["readings"]] + [a["level"] for a in alerts])
-    lines = _title("COCKPIT NUMÉRIQUE  ·  liaison satellite texte",
-                   f"relevé {_time(d['updated_at'])}", color)
+    lines = header("COCKPIT", f"relevé {_time(d['updated_at'])}", color=color)
     lines.append("  État général : " + status_badge(status, color=color))
     lines.append("")
-    lines += _readings_grid(d["readings"], color)
 
     if alerts:
         body = []
         for a in alerts:
             body += _alert_lines(a, color)
+        first = _most_severe(alerts)
         body.append("")
-        body.append(f'Acquitter : curl -d "ack=1" .../cockpit/alertes/{alerts[0]["id"]}')
+        body.append(paint(f"Acquitter l'alerte n°{first['id']} :", "gray", color=color))
+        body += _command("ack=1", f"{base}/cockpit/alertes/{first['id']}", color, indent="",
+                         width=WIDTH - 4)
         style = "red" if any(a["level"] == "danger" for a in alerts) else "yellow"
         lines += box(f"ALERTES ACTIVES ({len(alerts)})", body, color=color, style=style)
     else:
-        lines += box("ALERTES", [paint("Aucune alerte active.", "green", color=color)],
+        lines += box("ALERTES", [paint("✔ Aucune alerte active.", "green", color=color)],
                      color=color, style="green")
+    lines.append("")
+
+    lines.append(paint("  CAPTEURS", "bold", "cyan", color=color))
+    lines += _readings_grid(d["readings"], color)
+    lines[-1] = paint(GAUGE_LEGEND, "gray", color=color)
     lines.append("")
 
     lines.append(paint("  MÉTÉO", "bold", "cyan", color=color))
@@ -188,10 +204,10 @@ def dashboard(d: dict, *, color: bool, base: str) -> str:
                  + f"  {done}/{total} étapes atteintes")
     wp = d["next_waypoint"]
     if wp:
-        lines.append(f"  Prochaine étape : " + paint(_cut(wp["name"], 40), "bold", color=color)
+        lines.append("  Prochaine étape : " + paint(_cut(wp["name"], 40), "bold", color=color)
                      + paint(f"  ({wp['lat']:.3f}, {wp['lon']:.3f})", "gray", color=color))
     else:
-        lines.append(paint("  Toutes les étapes sont atteintes.", "green", color=color))
+        lines.append(paint("  ✔ Toutes les étapes sont atteintes.", "green", color=color))
     lines.append("")
     lines += _nav("/cockpit", color, base)
     return fit80(lines)
@@ -201,9 +217,10 @@ def dashboard(d: dict, *, color: bool, base: str) -> str:
 
 def alerts(alerts: list[dict], *, color: bool, base: str) -> str:
     active = [a for a in alerts if not a["acknowledged"]]
-    lines = _title("JOURNAL DES ALERTES", f"{len(active)} active(s) / {len(alerts)}", color)
+    right = f"{plural(len(active), 'active', 'actives')} / {len(alerts)}"
+    lines = header("ALERTES", right, color=color)
     if not alerts:
-        lines.append(paint("  Aucune alerte enregistrée.", "green", color=color))
+        lines += [paint("  ✔ Aucune alerte enregistrée.", "green", color=color), ""]
     for a in alerts:
         lines += ["  " + line for line in _alert_lines(a, color, width=74)]
         if a["acknowledged"]:
@@ -215,7 +232,7 @@ def alerts(alerts: list[dict], *, color: bool, base: str) -> str:
                          + paint(f"  (signalée par : {a['source']})", "gray", color=color))
         lines.append("")
     if active:
-        lines.append("Acquitter une alerte :")
+        lines.append(paint("Acquitter une alerte active :", "bold", color=color))
         for a in active[:3]:
             lines += _command("ack=1", f"{base}/cockpit/alertes/{a['id']}", color)
         lines.append("")
@@ -224,28 +241,30 @@ def alerts(alerts: list[dict], *, color: bool, base: str) -> str:
 
 
 def alert_acknowledged(alert: dict, *, color: bool, base: str) -> str:
-    lines = _banner("✔  ALERTE ACQUITTÉE", "green", color)
+    lines = verdict("✔  ALERTE ACQUITTÉE", "green", color=color)
     lines.append("")
     lines += ["  " + line for line in _alert_lines(alert, color, width=74)]
-    lines.append(paint(f"  Acquittée à {_time(alert['acknowledged_at'])}", "green", color=color)
+    lines.append(paint(f"  ✔ Acquittée à {_time(alert['acknowledged_at'])}", "green", color=color)
                  + _via(alert["ack_source"], color))
     lines += [
         "",
-        paint("  Le cockpit web affiche déjà ce changement (rafraîchi toutes les 5 s) :",
+        paint("  Le cockpit du site web affiche déjà ce changement (rafraîchi toutes les 5 s) :",
               "gray", color=color),
         paint(f"  {base}/cockpit", "underline", color=color),
         "",
     ]
-    lines += _nav("", color, base)
+    lines += footer([("/cockpit/alertes", "Alertes restantes"), ("/cockpit", "Tableau de bord"),
+                     ("/", "Accueil")], color=color, base=base)
     return fit80(lines)
 
 
 # ---------------------------------------------------------------- sensors
 
 def sensors_help(*, color: bool, base: str) -> str:
-    lines = _title("SIMULER UN CAPTEUR", "liaison satellite", color)
-    lines += wrap("Envoyez une mesure comme le ferait un capteur du camp. Si elle dépasse "
-                  "un seuil, le cockpit déclenche une alerte, visible aussi sur le site web.", 78)
+    lines = header("SIMULER UN CAPTEUR", "liaison satellite", color=color)
+    lines += ["  " + line for line in wrap(
+        "Envoyez une mesure comme le ferait un capteur du camp. Si elle dépasse un seuil, "
+        "le cockpit déclenche une alerte, visible aussi sur le site web.", 76)]
     lines.append("")
     head = f"  {pad('CAPTEUR', 21)}{pad('LIBELLÉ', 17)}{pad('UNITÉ', 7)}{pad('ATTENTION', 11)}" \
            f"{pad('DANGER', 9)}ALERTE"
@@ -254,7 +273,7 @@ def sensors_help(*, color: bool, base: str) -> str:
         lines.append(f"  {pad(kind, 21)}{pad(label, 17)}{pad(unit, 7)}"
                      + paint(pad(warn, 11), "yellow", color=color)
                      + paint(pad(danger, 9), "red", color=color) + alert)
-    lines += ["", "Exemples :"]
+    lines += ["", paint("Exemples :", "bold", color=color)]
     lines += _command("temperature=52", f"{base}/cockpit/capteurs", color)
     lines += _command("batterie_robot=12", f"{base}/cockpit/capteurs", color)
     lines += _command("hydratation=70", f"{base}/cockpit/capteurs", color)
@@ -265,8 +284,15 @@ def sensors_help(*, color: bool, base: str) -> str:
 
 def reading_result(res: dict, *, color: bool, base: str) -> str:
     r, new = res["reading"], res["new_alerts"]
-    style = STATUS_STYLE.get(r["status"], "white")
-    lines = _title("MESURE ENREGISTRÉE", f"à {_time(r['recorded_at'])}", color)
+    if new:
+        danger = any(a["level"] == "danger" for a in new)
+        lines = verdict(f"▲  {plural(len(new), 'ALERTE DÉCLENCHÉE', 'ALERTES DÉCLENCHÉES')}",
+                        "red" if danger else "yellow", color=color)
+    else:
+        lines = verdict("✔  MESURE ENREGISTRÉE",
+                        "green" if r["status"] == "ok" else "yellow", color=color)
+    lines.append("")
+    lines.append(paint(f"  Mesure reçue à {_time(r['recorded_at'])}", "gray", color=color))
     lines += ["  " + line for line in _reading_cell(r, color)]
     lines.append("  État : " + status_badge(r["status"], color=color))
     lines.append("")
@@ -275,20 +301,24 @@ def reading_result(res: dict, *, color: bool, base: str) -> str:
             label = f"ALERTE {KIND_LABEL.get(a['kind'], a['kind']).upper()} : " \
                     f"{_num(r['value'])} {r['unit']}"
             body = [paint(label, "bold", color=color)] + wrap(a["message"], 72)
-            body += ["", f'Acquitter : curl -d "ack=1" .../cockpit/alertes/{a["id"]}']
             lines += box(f"NOUVELLE ALERTE n°{a['id']}", body, color=color,
                          style="red" if a["level"] == "danger" else "yellow")
+        lines += ["", paint("Acquitter :", "bold", color=color)]
+        for a in new:
+            lines += _command("ack=1", f"{base}/cockpit/alertes/{a['id']}", color)
     else:
         lines.append(paint("  Aucune nouvelle alerte" + (
             " (une alerte de ce type est déjà active)." if r["status"] != "ok" else "."),
             "green" if r["status"] == "ok" else "yellow", color=color))
     lines += [
         "",
-        paint("  Visible aussi sur le cockpit web :", "gray", color=color),
+        paint("  Visible aussi sur le cockpit du site web :", "gray", color=color),
         paint(f"  {base}/cockpit", "underline", color=color),
         "",
     ]
-    lines += _nav("", color, base)
+    lines += footer([("/cockpit", "Tableau de bord"), ("/cockpit/alertes", "Alertes"),
+                     ("/cockpit/capteurs", "Autre mesure"), ("/", "Accueil")],
+                    color=color, base=base)
     return fit80(lines)
 
 
@@ -338,35 +368,44 @@ def _line(a, b):
     return cells[:-1]
 
 
+def _km(a: dict, b: dict) -> float:
+    """Great-circle distance in km (haversine)."""
+    lat1, lon1, lat2, lon2 = map(math.radians, (a["lat"], a["lon"], b["lat"], b["lon"]))
+    h = (math.sin((lat2 - lat1) / 2) ** 2
+         + math.cos(lat1) * math.cos(lat2) * math.sin((lon2 - lon1) / 2) ** 2)
+    return 2 * 6371.0 * math.asin(math.sqrt(h))
+
+
 def itinerary(waypoints: list[dict], *, color: bool, base: str) -> str:
     wps = sorted(waypoints, key=lambda w: w["order"])
     done = sum(w["reached"] for w in wps)
-    lines = _title("ITINÉRAIRE  ·  désert du Namib", f"{done}/{len(wps)} étapes", color)
+    lines = header("ITINÉRAIRE", f"{done}/{len(wps)} étapes", color=color)
     if not wps:
         lines.append(paint("  Aucune étape prévue.", "gray", color=color))
         lines += ["", *_nav("/cockpit/itineraire", color, base)]
         return fit80(lines)
 
+    nxt = next((x for x in wps if not x["reached"]), None)
     grid = [[(" ", None)] * MAP_W for _ in range(MAP_H)]
     # Dunes: sparse, deterministic decoration.
     for r in range(MAP_H):
         for c in range(MAP_W):
-            if (r * 7 + c * 13) % 37 == 0 or (r * 11 + c * 5) % 53 == 0:
+            if (r * 7 + c * 13) % 53 == 0:
                 grid[r][c] = ("~", "yellow")
     plot = _plot(wps)
     pos = plot["pos"]
     for a, b in zip(wps, wps[1:]):
-        travelled = b["reached"]
+        walked = ("•", "green") if b["reached"] else ("·", "gray")
         for c, r in _line(pos[a["order"]], pos[b["order"]]):
-            grid[r][c] = ("·", "green" if travelled else "gray")
+            grid[r][c] = walked
     for i, w in enumerate(wps):
         c, r = pos[w["order"]]
         if i == 0:
-            mark, style = "▲", "magenta"
+            mark, style = "▲", "bold"
         elif w["reached"]:
             mark, style = "●", "green"
         else:
-            mark, style = "○", "red" if w is next((x for x in wps if not x["reached"]), None) else "white"
+            mark, style = "○", "yellow" if w is nxt else None
         grid[r][c] = (mark, style)
         label = str(w["order"])
         for k, ch in enumerate(label):
@@ -389,19 +428,36 @@ def itinerary(waypoints: list[dict], *, color: bool, base: str) -> str:
     lines.append("  └" + "─" * MAP_W + "┘")
     lines.append("   " + paint("├" + "─" * (scale_cols - 2) + "┤", "gray", color=color)
                  + paint(f" ≈ {scale_km:.0f} km", "gray", color=color))
-    lines.append("")
-    lines.append("  " + paint("▲", "magenta", color=color) + " camp   "
+    lines.append("  " + paint("▲", "bold", color=color) + " camp   "
                  + paint("●", "green", color=color) + " atteinte   "
-                 + paint("○", "red", color=color) + " prochaine   "
-                 + paint("·", "green", color=color) + " parcouru   "
+                 + paint("○", "yellow", color=color) + " prochaine   "
+                 + paint("•", "green", color=color) + " parcouru   "
                  + paint("·", "gray", color=color) + " à parcourir   "
                  + paint("~", "yellow", color=color) + " dunes")
     lines.append("")
-    for w in wps:
-        state = (paint("atteinte", "green", color=color) if w["reached"]
-                 else paint("à venir", "yellow", color=color))
-        lines.append(f"  {w['order']}. {pad(_cut(w['name'], 34), 35)}"
-                     + paint(f"{w['lat']:8.3f} {w['lon']:8.3f}", "gray", color=color) + "  " + state)
+
+    legs = [0.0] + [_km(a, b) for a, b in zip(wps, wps[1:])]
+    lines.append(paint(f"  {pad('ÉTAPE', 34)}{pad('LAT.', 9, 'right')}{pad('LON.', 9, 'right')}"
+                       f"{pad('TRONÇON', 9, 'right')}  ÉTAT", "bold", color=color))
+    for w, leg in zip(wps, legs):
+        state = (paint("✔ atteinte", "green", color=color) if w["reached"]
+                 else paint("○ prochaine", "yellow", "bold", color=color) if w is nxt
+                 else paint("○ à venir", "gray", color=color))
+        km = f"{leg:.0f} km" if leg else "départ"
+        lines.append(f"  {w['order']}. {pad(_cut(w['name'], 30), 31)}"
+                     + paint(f"{w['lat']:9.3f}{w['lon']:9.3f}", "gray", color=color)
+                     + pad(km, 9, "right") + "  " + state)
+    total = sum(legs)
+    left = sum(leg for w, leg in zip(wps, legs) if not w["reached"])
+    lines.append("")
+    lines.append(f"  Distance totale : {paint(f'{total:.0f} km', 'bold', color=color)}"
+                 f" · reste {left:.0f} km")
+    if nxt:
+        last = next((w for w in reversed(wps) if w["reached"]), wps[0])
+        lines.append("  Prochaine étape : " + paint(_cut(nxt["name"], 34), "bold", color=color)
+                     + f" à {_km(last, nxt):.0f} km")
+    else:
+        lines.append(paint("  ✔ Toutes les étapes sont atteintes.", "green", color=color))
     lines.append("")
     lines += _nav("/cockpit/itineraire", color, base)
     return fit80(lines)

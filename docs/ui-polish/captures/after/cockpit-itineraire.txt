@@ -1,0 +1,36 @@
+NAMIB · ITINÉRAIRE                                                    2/4 étapes
+
+  ┌──────────────────────────────────────────────────────────────────────┐ N
+  │~                                                    ~                │ ↑
+  │                            ~                                         │
+  │   ~                                                 •▲1~             │
+  │                               ~                   ••                 │
+  │      ~                                         •••        ~          │
+  │                                  ~           ••                      │
+  │         ~                                 •••                ~       │
+  │                                     ~   ••                           │
+  │            ~                         •••                        ~    │
+  │                                    ••  ~                             │
+  │               ~                 •••                                ~ │
+  │                               ••          ~                          │
+  │                  ~·○3·······●2                                       │
+  │                ○4·                           ~                       │
+  │                     ~                                                │
+  └──────────────────────────────────────────────────────────────────────┘
+   ├────────┤ ≈ 14 km
+  ▲ camp   ● atteinte   ○ prochaine   • parcouru   · à parcourir   ~ dunes
+
+  ÉTAPE                                  LAT.     LON.  TRONÇON  ÉTAT
+  1. Camp de base (Sesriem)           -24.486   15.801   départ  ✔ atteinte
+  2. Dune 45                          -24.733   15.470    43 km  ✔ atteinte
+  3. Hélisurface de Sossusvlei        -24.728   15.342    13 km  ○ prochaine
+  4. Deadvlei                         -24.759   15.295     6 km  ○ à venir
+
+  Distance totale : 62 km · reste 19 km
+  Prochaine étape : Hélisurface de Sossusvlei à 13 km
+
+────────────────────────────────────────────────────────────────────────────────
+  curl -sL http://127.0.0.1:8100/cockpit                         Tableau de bord
+  curl -sL http://127.0.0.1:8100/cockpit/alertes                         Alertes
+  curl -sL http://127.0.0.1:8100/cockpit/capteurs             Simuler un capteur
+  curl -sL http://127.0.0.1:8100/                                        Accueil

@@ -1,0 +1,19 @@
+██████████████████████████
+██   ✔  TÂCHE VALIDÉE   ██
+██████████████████████████
+
+  n°22  Prélèvement salivaire, protocole IDEE  ✔ 23:17 · via terminal
+
+  █████████████████░░░░░░░░░░░░░░░░░░░░░░░  3/7 tâches (43 %)
+
+  Le site web affiche déjà ce changement (rafraîchi toutes les 5 s) :
+  http://127.0.0.1:8100/missions
+
+Annuler :
+  curl -d "fait=0" http://127.0.0.1:8100/missions/22
+
+────────────────────────────────────────────────────────────────────────────────
+  curl -sL http://127.0.0.1:8100/missions                         Tâches du jour
+  curl -sL http://127.0.0.1:8100/sortie                      Paquetage de sortie
+  curl -sL http://127.0.0.1:8100/cockpit                         Tableau de bord
+  curl -sL http://127.0.0.1:8100/                                        Accueil

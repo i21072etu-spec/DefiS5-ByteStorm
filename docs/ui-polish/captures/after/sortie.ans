@@ -1,0 +1,32 @@
+[1;36mNAMIB · PAQUETAGE DE SORTIE[0m                                          [90m2 problèmes[0m
+
+[31m████████████████████████████████[0m
+[31m██[0m[31;1m   ✘  SORTIE DÉCONSEILLÉE   [0m[31m██[0m
+[31m████████████████████████████████[0m
+
+[1m  OBJET     NOM                            ICI CHARGE         MIN[0m
+[1;90m  Communication[0m
+  radio-sat Radio satellite Iridium        [32m ✔ [0m [32m███████░[0m  90 % 80 %
+  telephone [31;1mTéléphone satellite           [0m [32m ✔ [0m [31m████░░░░[0m  45 % 70 %
+[1;90m  Eau[0m
+  eau       Eau (6 L)                      [32m ✔ [0m [90m—[0m              [90m—[0m
+[1;90m  Vivres[0m
+  vivres    Rations lyophilisées (2 jours) [32m ✔ [0m [90m—[0m              [90m—[0m
+[1;90m  Sécurité[0m
+  balise    Balise de détresse             [32m ✔ [0m [32m████████[0m 100 % 90 %
+  trousse   [31;1mTrousse de secours            [0m [31;1m ✘ [0m [90m—[0m              [90m—[0m
+[1;90m  Technique[0m
+  gps       GPS de randonnée               [32m ✔ [0m [32m████████[0m 100 % 50 %
+  lampe     [90mLampe frontale                [0m [32m ✔ [0m [32m██░░░░░░[0m  30 % 20 %
+
+[31;1m  Manquant : [0m[31mTrousse de secours[0m
+[31;1m  Charge insuffisante : [0m[31mTéléphone satellite[0m
+
+[1mCorriger (present=1|0, charge=0..100) :[0m
+[36m  curl -d "item=trousse&present=1" http://127.0.0.1:8100/sortie[0m
+[36m  curl -d "item=telephone&charge=95" http://127.0.0.1:8100/sortie[0m
+
+[90m────────────────────────────────────────────────────────────────────────────────[0m
+  [36mcurl -sL http://127.0.0.1:8100/missions[0m[90m                         Tâches du jour[0m
+  [36mcurl -sL http://127.0.0.1:8100/cockpit[0m[90m                         Tableau de bord[0m
+  [36mcurl -sL http://127.0.0.1:8100/[0m[90m                                        Accueil[0m[0m

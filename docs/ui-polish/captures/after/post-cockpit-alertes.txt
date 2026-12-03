@@ -1,0 +1,15 @@
+█████████████████████████████
+██   ✔  ALERTE ACQUITTÉE   ██
+█████████████████████████████
+
+  DANGER    22:59  n°12  serpent
+      CH2019 : serpent détecté à 40 m au nord-est du camp
+  ✔ Acquittée à 23:17 via terminal
+
+  Le cockpit du site web affiche déjà ce changement (rafraîchi toutes les 5 s) :
+  http://127.0.0.1:8100/cockpit
+
+────────────────────────────────────────────────────────────────────────────────
+  curl -sL http://127.0.0.1:8100/cockpit/alertes               Alertes restantes
+  curl -sL http://127.0.0.1:8100/cockpit                         Tableau de bord
+  curl -sL http://127.0.0.1:8100/                                        Accueil

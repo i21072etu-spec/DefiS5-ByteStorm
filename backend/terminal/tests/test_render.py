@@ -78,3 +78,38 @@ class Fit80Tests(ScreenAssertions, TestCase):
     def test_reset_only_with_color(self):
         self.assertTrue(r.fit80([r.paint("a", "red")]).endswith("\x1b[0m\n"))
         self.assertEqual(r.fit80(["a"]), "a\n")
+
+
+class StandardTests(TestCase):
+    def test_header(self):
+        for color in (True, False):
+            lines = r.header("COCKPIT", "relevé 06:00", color=color)
+            self.assertEqual(len(lines), 2)
+            self.assertEqual(lines[1], "")
+            plain = r.strip_ansi(lines[0])
+            self.assertEqual(len(plain), 80)
+            self.assertTrue(plain.startswith("NAMIB · COCKPIT"))
+            self.assertTrue(plain.endswith("relevé 06:00"))
+            long = r.strip_ansi(r.header("T" * 70, "x" * 20, color=color)[0])
+            self.assertEqual(long, "NAMIB · " + "T" * 70)
+        self.assertIn("\x1b[1;36m", r.header("X", color=True)[0])
+        self.assertEqual(r.header("X", color=False)[0], "NAMIB · X")
+
+    def test_plural(self):
+        self.assertEqual(r.plural(1, "alerte active", "alertes actives"), "1 alerte active")
+        self.assertEqual(r.plural(2, "alerte active", "alertes actives"), "2 alertes actives")
+        self.assertEqual(r.plural(0, "tâche", "tâches"), "0 tâche")
+
+    def test_verdict(self):
+        for color in (True, False):
+            lines = r.verdict("✔  TÂCHE VALIDÉE", "green", color=color)
+            self.assertEqual(len(lines), 3)
+            self.assertIn("✔  TÂCHE VALIDÉE", r.strip_ansi(lines[1]))
+            self.assertEqual(len({r.visible_len(line) for line in lines}), 1)
+        self.assertNotIn("\x1b", "".join(r.verdict("X", "red", color=False)))
+
+    def test_fit80_strips_trailing_spaces(self):
+        self.assertEqual(r.fit80(["a   ", "b"]), "a\nb\n")
+        text = r.fit80([r.paint("ab   ", "gray") + "  "])
+        self.assertFalse(any(line.endswith(" ") for line in r.strip_ansi(text).split("\n")))
+        self.assertTrue(text.endswith("\x1b[0m\n"))

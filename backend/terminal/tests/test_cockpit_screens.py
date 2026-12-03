@@ -53,7 +53,7 @@ class CockpitScreenTests(ScreenAssertions, TestCase):
 
     def test_content(self):
         text = scr.dashboard(load_fixture("cockpit", "dashboard"), color=False, base=SHORT_BASE)
-        for expected in ("COCKPIT NUMÉRIQUE", "Température", "47.2 °C", "ALERTES ACTIVES (2)",
+        for expected in ("NAMIB · COCKPIT", "Température", "47.2 °C", "ALERTES ACTIVES (2)",
                          "serpent", "Hélisurface de Sossusvlei", "2/4"):
             self.assertIn(expected, text)
         text = scr.reading_result(load_fixture("cockpit", "push_reading"), color=False,
@@ -62,3 +62,53 @@ class CockpitScreenTests(ScreenAssertions, TestCase):
         text = scr.itinerary(load_fixture("cockpit", "itinerary"), color=False, base=SHORT_BASE)
         for mark in ("▲", "●", "○", "Deadvlei"):
             self.assertIn(mark, text)
+
+    def test_dashboard_order_and_forecast(self):
+        text = scr.dashboard(load_fixture("cockpit", "dashboard"), color=False, base=LONG_BASE)
+        lines = text.split("\n")
+        self.assertTrue(any("DANGER" in line and "n°12" in line for line in lines[:12]))
+        self.assertLess(text.index("ALERTES ACTIVES"), text.index("Température"))
+        self.assertIn("Canicule, vent de sable l'après-midi", text)
+        self.assertNotIn("(s)", text)
+
+    def test_gauges_show_threshold(self):
+        dash = load_fixture("cockpit", "dashboard")
+        for r in dash["readings"]:
+            if r["kind"] not in scr.WARN:
+                continue
+            for color in (True, False):
+                cell = scr._reading_cell(r, color)
+                self.assertEqual(render.strip_ansi(cell[1]).count("│"), 1, r["kind"])
+                self.assertLessEqual(render.visible_len(cell[0]), 38)
+                self.assertLessEqual(render.visible_len(cell[1]), 38)
+            arrow = "▼" if r["kind"] in ("hydratation", "batterie_robot") else "▲"
+            self.assertIn(arrow, scr._reading_cell(r, False)[0])
+
+    def test_alerts_and_post_screens(self):
+        text = scr.alerts(load_fixture("cockpit", "list_alerts"), color=False, base=SHORT_BASE)
+        self.assertIn("NAMIB · ALERTES", text)
+        self.assertIn("2 actives / 3", text)
+        self.assertIn(f"{SHORT_BASE}/cockpit/alertes/12", text)
+        self.assertNotIn(f"{SHORT_BASE}/cockpit/alertes/9", text)
+        acked = scr.alert_acknowledged(load_fixture("cockpit", "acknowledge_alert"), color=False,
+                                       base=SHORT_BASE)
+        self.assertTrue(acked.startswith("█"))
+        self.assertIn("ALERTE ACQUITTÉE", acked)
+        push = scr.reading_result(load_fixture("cockpit", "push_reading"), color=False,
+                                  base=SHORT_BASE)
+        self.assertTrue(push.startswith("█"))
+        help_text = scr.sensors_help(color=False, base=SHORT_BASE)
+        for row in ("temperature", ">= 45", ">= 50", "<= 35", ">= 150", "<= 15"):
+            self.assertIn(row, help_text)
+
+    def test_itinerary_details(self):
+        text = scr.itinerary(load_fixture("cockpit", "itinerary"), color=False, base=SHORT_BASE)
+        self.assertIn("NAMIB · ITINÉRAIRE", text)
+        self.assertIn("2/4 étapes", text)
+        self.assertIn("• parcouru", text)
+        self.assertIn("· à parcourir", text)
+        self.assertIn("Distance totale :", text)
+        self.assertRegex(text, r"Prochaine étape : Hélisurface de Sossusvlei à \d+ km")
+        wps = load_fixture("cockpit", "itinerary")
+        self.assertAlmostEqual(scr._km(wps[0], wps[0]), 0.0)
+        self.assertTrue(30 < scr._km(wps[0], wps[1]) < 50)

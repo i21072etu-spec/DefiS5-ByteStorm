@@ -1,0 +1,34 @@
+[1;36mNAMIB · AIDE[0m                                                    [90mpages et actions[0m
+
+[36m┌─ [0m[1mPAGES[0m[36m ──────────────────────────────────────────────────────────────────────┐[0m
+[36m│[0m [36mcurl -sL http://127.0.0.1:8100/cockpit[0m  [90m            Capteurs, météo, alertes[0m [36m│[0m
+[36m│[0m [36mcurl -sL http://127.0.0.1:8100/cockpit/alertes[0m  [90m            Alertes en cours[0m [36m│[0m
+[36m│[0m [36mcurl -sL http://127.0.0.1:8100/cockpit/itineraire[0m  [90m          Carte du trajet[0m [36m│[0m
+[36m│[0m [36mcurl -sL http://127.0.0.1:8100/cockpit/capteurs[0m  [90m         Simuler un capteur[0m [36m│[0m
+[36m│[0m [36mcurl -sL http://127.0.0.1:8100/missions[0m  [90m                     Tâches du jour[0m [36m│[0m
+[36m│[0m [36mcurl -sL http://127.0.0.1:8100/sortie[0m  [90m                  Paquetage de sortie[0m [36m│[0m
+[36m│[0m [36mcurl -sL http://127.0.0.1:8100/vigilance[0m  [90m                 Test de vigilance[0m [36m│[0m
+[36m│[0m [36mcurl -sL http://127.0.0.1:8100/qg[0m  [90m                            Rapport au QG[0m [36m│[0m
+[36m│[0m [36mcurl -sN http://127.0.0.1:8100/anim[0m  [90m                        Animation (8 s)[0m [36m│[0m
+[36m└──────────────────────────────────────────────────────────────────────────────┘[0m
+
+[1;33mACTIONS (visibles aussi sur le site web)[0m
+[1m  Valider une tâche (fait=0 pour annuler)[0m
+[36m    curl -d "fait=1" http://127.0.0.1:8100/missions/22[0m
+[1m  Paquetage : present=1|0, charge=0..100[0m
+[36m    curl -d "item=trousse&present=1" http://127.0.0.1:8100/sortie[0m
+[1m  Répondre au test de vigilance[0m
+[36m    curl -d "reponses=b,a,c" http://127.0.0.1:8100/vigilance[0m
+[1m  Acquitter une alerte[0m
+[36m    curl -d "ack=1" http://127.0.0.1:8100/cockpit/alertes/[id][0m
+[1m  Simuler une mesure de capteur[0m
+[36m    curl -d "temperature=52" http://127.0.0.1:8100/cockpit/capteurs[0m
+
+[90m┌─ [0m[1mASTUCES[0m[90m ────────────────────────────────────────────────────────────────────┐[0m
+[90m│[0m · Ajoutez ?T à une adresse pour retirer les couleurs (ex. /missions?T).      [90m│[0m
+[90m│[0m · Windows PowerShell : utilisez curl.exe au lieu de curl.                    [90m│[0m
+[90m│[0m · Chaque page répond en moins de 10 secondes, en 80 colonnes.                [90m│[0m
+[90m│[0m · Le même lien ouvert dans un navigateur affiche le site web.                [90m│[0m
+[90m└──────────────────────────────────────────────────────────────────────────────┘[0m
+[90m────────────────────────────────────────────────────────────────────────────────[0m
+  [36mcurl -sL http://127.0.0.1:8100/[0m[90m                                        Accueil[0m[0m

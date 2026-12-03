@@ -1,0 +1,23 @@
+[1;36mNAMIB · SIMULER UN CAPTEUR[0m                                     [90mliaison satellite[0m
+
+  Envoyez une mesure comme le ferait un capteur du camp. Si elle dépasse un
+  seuil, le cockpit déclenche une alerte, visible aussi sur le site web.
+
+[1m  CAPTEUR              LIBELLÉ          UNITÉ  ATTENTION  DANGER   ALERTE[0m
+  temperature          Température      °C     [33m>= 45      [0m[31m>= 50    [0mchaleur
+  hydratation          Hydratation      %      [33m<= 50      [0m[31m<= 35    [0mchaleur
+  frequence_cardiaque  Fréq. cardiaque  bpm    [33m>= 130     [0m[31m>= 150   [0mchaleur
+  vent                 Vent             km/h   [33m>= 50      [0m[31m>= 70    [0morage
+  batterie_robot       Batterie robot   %      [33m<= 30      [0m[31m<= 15    [0mbatterie
+  humidite             Hygrométrie      %      [33m-          [0m[31m-        [0maucune
+
+[1mExemples :[0m
+[36m  curl -d "temperature=52" http://127.0.0.1:8100/cockpit/capteurs[0m
+[36m  curl -d "batterie_robot=12" http://127.0.0.1:8100/cockpit/capteurs[0m
+[36m  curl -d "hydratation=70" http://127.0.0.1:8100/cockpit/capteurs[0m
+
+[90m────────────────────────────────────────────────────────────────────────────────[0m
+  [36mcurl -sL http://127.0.0.1:8100/cockpit[0m[90m                         Tableau de bord[0m
+  [36mcurl -sL http://127.0.0.1:8100/cockpit/alertes[0m[90m                         Alertes[0m
+  [36mcurl -sL http://127.0.0.1:8100/cockpit/itineraire[0m[90m              Carte du trajet[0m
+  [36mcurl -sL http://127.0.0.1:8100/[0m[90m                                        Accueil[0m[0m

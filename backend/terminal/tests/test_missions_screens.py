@@ -56,7 +56,10 @@ class MissionsScreenTests(ScreenAssertions, TestCase):
 
     def test_content(self):
         text = scr.tasks(load_fixture("missions", "list_tasks"), color=False, base=SHORT_BASE)
-        self.assertIn("MISSIONS DU 04/12/2026", text)
+        self.assertIn("NAMIB · MISSIONS DU 04/12", text)
+        self.assertIn("2/7 faites", text)
+        self.assertIn("✔ 05:55 · via terminal", text)
+        self.assertIn("✔ 05:50", text)
         self.assertIn("via terminal", text)
         self.assertIn(f'curl -d "fait=1" {SHORT_BASE}/missions/22', text)
 
@@ -72,3 +75,32 @@ class MissionsScreenTests(ScreenAssertions, TestCase):
         text = scr.pack_updated(load_fixture("missions", "update_pack_item"), color=False,
                                 base=SHORT_BASE)
         self.assertIn("95 %", text)
+
+    def test_example_ids_from_data(self):
+        data = load_fixture("missions", "list_tasks")
+        data["tasks"][1]["done"] = True
+        text = scr.tasks(data, color=False, base=SHORT_BASE)
+        self.assertIn(f'curl -d "fait=1" {SHORT_BASE}/missions/24', text)
+        for t in data["tasks"]:
+            t["done"] = True
+        text = scr.tasks(data, color=False, base=SHORT_BASE)
+        self.assertIn(f'curl -d "fait=0" {SHORT_BASE}/missions/21', text)
+
+    def test_pack_layout_and_fixes(self):
+        text = scr.pack(load_fixture("missions", "pack_status"), color=False, base=SHORT_BASE)
+        self.assertIn(f'curl -d "item=trousse&present=1" {SHORT_BASE}/sortie', text)
+        self.assertIn(f'curl -d "item=telephone&charge=95" {SHORT_BASE}/sortie', text)
+        self.assertFalse(any(line.endswith(" ") for line in text.split("\n")))
+        lines = text.split("\n")
+        head = next(line for line in lines if line.lstrip().startswith("OBJET"))
+        row = next(line for line in lines if "radio-sat" in line)
+        self.assertEqual(head.index("CHARGE"), row.index("█"))
+        self.assertEqual(head.index("MIN"), row.index("80 %"))
+        ready = {**load_fixture("missions", "pack_status"), "ready": True, "missing": [],
+                 "low_charge": []}
+        self.assertIn("Rien à corriger", scr.pack(ready, color=False, base=SHORT_BASE))
+
+    def test_post_screens_start_with_verdict(self):
+        for screen, name in ((scr.task_done, "complete_task"), (scr.pack_updated, "update_pack_item")):
+            text = screen(load_fixture("missions", name), color=False, base=SHORT_BASE)
+            self.assertTrue(text.startswith("█"), name)

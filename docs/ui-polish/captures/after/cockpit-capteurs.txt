@@ -1,0 +1,23 @@
+NAMIB · SIMULER UN CAPTEUR                                     liaison satellite
+
+  Envoyez une mesure comme le ferait un capteur du camp. Si elle dépasse un
+  seuil, le cockpit déclenche une alerte, visible aussi sur le site web.
+
+  CAPTEUR              LIBELLÉ          UNITÉ  ATTENTION  DANGER   ALERTE
+  temperature          Température      °C     >= 45      >= 50    chaleur
+  hydratation          Hydratation      %      <= 50      <= 35    chaleur
+  frequence_cardiaque  Fréq. cardiaque  bpm    >= 130     >= 150   chaleur
+  vent                 Vent             km/h   >= 50      >= 70    orage
+  batterie_robot       Batterie robot   %      <= 30      <= 15    batterie
+  humidite             Hygrométrie      %      -          -        aucune
+
+Exemples :
+  curl -d "temperature=52" http://127.0.0.1:8100/cockpit/capteurs
+  curl -d "batterie_robot=12" http://127.0.0.1:8100/cockpit/capteurs
+  curl -d "hydratation=70" http://127.0.0.1:8100/cockpit/capteurs
+
+────────────────────────────────────────────────────────────────────────────────
+  curl -sL http://127.0.0.1:8100/cockpit                         Tableau de bord
+  curl -sL http://127.0.0.1:8100/cockpit/alertes                         Alertes
+  curl -sL http://127.0.0.1:8100/cockpit/itineraire              Carte du trajet
+  curl -sL http://127.0.0.1:8100/                                        Accueil

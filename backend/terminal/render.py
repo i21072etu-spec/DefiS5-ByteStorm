@@ -141,9 +141,49 @@ def footer(commands: list[tuple[str, str]], *, color: bool, base: str) -> list[s
     return out
 
 
+TRAILING_RE = re.compile(r" +((?:\x1b\[[0-9;?]*[A-Za-z])*)$")
+
+
+def _rstrip(line: str) -> str:
+    """Drop trailing spaces, including spaces hidden before trailing escape codes."""
+    while True:
+        new = TRAILING_RE.sub(r"\1", line)
+        if new == line:
+            return line
+        line = new
+
+
+def header(title: str, right: str = "", *, color: bool) -> list[str]:
+    """Screen header: 'NAMIB · TITLE' left, `right` (gray) right-aligned, then a blank line.
+    `right` is dropped when it does not fit in 80 columns (never wraps)."""
+    left = f"NAMIB · {title}"
+    if len(left) > WIDTH:
+        left = _truncate(left, WIDTH, "…")
+    line = paint(left, "bold", "cyan", color=color)
+    gap = WIDTH - len(left) - len(right)
+    if right and gap >= 2:
+        line += " " * gap + paint(right, "gray", color=color)
+    return [line, ""]
+
+
+def plural(n: int, one: str, many: str) -> str:
+    """French plural: 0 and 1 take the singular. plural(2, 'alerte', 'alertes') -> '2 alertes'."""
+    return f"{n} {one if abs(n) <= 1 else many}"
+
+
+def verdict(text: str, style: str, *, color: bool) -> list[str]:
+    """Big 3-line framed verdict shown first on POST results, e.g. '✔  TÂCHE VALIDÉE'."""
+    inner = f"   {text}   "
+    edge = "█" * (len(inner) + 4)
+    return [paint(edge, style, color=color),
+            paint("██", style, color=color) + paint(inner, style, "bold", color=color)
+            + paint("██", style, color=color),
+            paint(edge, style, color=color)]
+
+
 def fit80(lines: list[str]) -> str:
     rows = "\n".join(lines).split("\n")
-    text = "\n".join(_truncate(line, WIDTH) for line in rows)
+    text = "\n".join(_rstrip(_truncate(line, WIDTH)) for line in rows)
     if "\x1b" in text:
         text += RESET
     return text + "\n"

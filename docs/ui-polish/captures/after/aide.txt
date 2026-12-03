@@ -1,0 +1,34 @@
+NAMIB · AIDE                                                    pages et actions
+
+┌─ PAGES ──────────────────────────────────────────────────────────────────────┐
+│ curl -sL http://127.0.0.1:8100/cockpit              Capteurs, météo, alertes │
+│ curl -sL http://127.0.0.1:8100/cockpit/alertes              Alertes en cours │
+│ curl -sL http://127.0.0.1:8100/cockpit/itineraire            Carte du trajet │
+│ curl -sL http://127.0.0.1:8100/cockpit/capteurs           Simuler un capteur │
+│ curl -sL http://127.0.0.1:8100/missions                       Tâches du jour │
+│ curl -sL http://127.0.0.1:8100/sortie                    Paquetage de sortie │
+│ curl -sL http://127.0.0.1:8100/vigilance                   Test de vigilance │
+│ curl -sL http://127.0.0.1:8100/qg                              Rapport au QG │
+│ curl -sN http://127.0.0.1:8100/anim                          Animation (8 s) │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+ACTIONS (visibles aussi sur le site web)
+  Valider une tâche (fait=0 pour annuler)
+    curl -d "fait=1" http://127.0.0.1:8100/missions/22
+  Paquetage : present=1|0, charge=0..100
+    curl -d "item=trousse&present=1" http://127.0.0.1:8100/sortie
+  Répondre au test de vigilance
+    curl -d "reponses=b,a,c" http://127.0.0.1:8100/vigilance
+  Acquitter une alerte
+    curl -d "ack=1" http://127.0.0.1:8100/cockpit/alertes/[id]
+  Simuler une mesure de capteur
+    curl -d "temperature=52" http://127.0.0.1:8100/cockpit/capteurs
+
+┌─ ASTUCES ────────────────────────────────────────────────────────────────────┐
+│ · Ajoutez ?T à une adresse pour retirer les couleurs (ex. /missions?T).      │
+│ · Windows PowerShell : utilisez curl.exe au lieu de curl.                    │
+│ · Chaque page répond en moins de 10 secondes, en 80 colonnes.                │
+│ · Le même lien ouvert dans un navigateur affiche le site web.                │
+└──────────────────────────────────────────────────────────────────────────────┘
+────────────────────────────────────────────────────────────────────────────────
+  curl -sL http://127.0.0.1:8100/                                        Accueil
