@@ -35,7 +35,7 @@ cd /var/www/DefiS5-ByteStorm && git pull -q && .venv/bin/pip install -q -r requi
 Reload gunicorn without sudo (it runs as `bytestorm`; HUP reloads the code):
 
 ```bash
-pkill -HUP -f "gunicorn.*127.0.0.1:8005"
+kill -HUP "$(systemctl show defis5 -p MainPID --value)"
 ```
 
 A full restart needs sudo (run it yourself): `sudo systemctl restart defis5`.
