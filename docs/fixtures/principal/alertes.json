@@ -1,0 +1,47 @@
+[
+ {
+  "id": 7,
+  "type": "hydratation",
+  "niveau": "attention",
+  "titre": "Déshydratation",
+  "message": "Valeur mesurée : 43.2",
+  "consigne": "Buvez 50 cl maintenant, puis 25 cl toutes les 20 min.",
+  "source": "Capteurs",
+  "cree_le": "2026-12-04T05:30:00.000000+01:00",
+  "acquittee": false,
+  "acquittee_le": null,
+  "resolue": false,
+  "signalee": false,
+  "resolue_le": null
+ },
+ {
+  "id": 6,
+  "type": "vent",
+  "niveau": "critique",
+  "titre": "Vent violent",
+  "message": "Valeur mesurée : 63",
+  "consigne": "Sécurisez le camp et reportez les sorties.",
+  "source": "Capteurs",
+  "cree_le": "2026-12-04T05:00:00.000000+01:00",
+  "acquittee": true,
+  "acquittee_le": "2026-12-04T05:06:00.000000+01:00",
+  "resolue": false,
+  "signalee": false,
+  "resolue_le": null
+ },
+ {
+  "id": 1,
+  "type": "serpent",
+  "niveau": "critique",
+  "titre": "Serpent détecté près du camp",
+  "message": "",
+  "consigne": "",
+  "source": "CH2019",
+  "cree_le": "2026-12-03T21:00:00.000000+01:00",
+  "acquittee": true,
+  "acquittee_le": "2026-12-03T21:00:00.000000+01:00",
+  "resolue": true,
+  "signalee": false,
+  "resolue_le": "2026-12-03T21:00:00.000000+01:00"
+ }
+]

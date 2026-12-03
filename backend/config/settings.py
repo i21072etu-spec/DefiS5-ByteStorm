@@ -28,7 +28,15 @@ if not SECRET_KEY:
         from django.core.exceptions import ImproperlyConfigured
 
         raise ImproperlyConfigured("SECRET_KEY must be set when DEBUG=0")
+# Terminal requests for these hosts show the principal app's data, read and written
+# through its REST API (terminal/sources.py, explorer/remote/). Our /api/ is unchanged.
+PRINCIPAL_HOSTS = env_list("PRINCIPAL_HOSTS", "defi-principal-bytestorm.nuit2026.com")
+PRINCIPAL_API_URL = os.environ.get("PRINCIPAL_API_URL", "http://127.0.0.1:8000/api")
+PRINCIPAL_API_HOST = os.environ.get("PRINCIPAL_API_HOST", "")  # Host header, only if needed
+PRINCIPAL_API_TIMEOUT = float(os.environ.get("PRINCIPAL_API_TIMEOUT", "3"))
+
 ALLOWED_HOSTS = env_list("ALLOWED_HOSTS", "localhost,127.0.0.1")
+ALLOWED_HOSTS += [h for h in PRINCIPAL_HOSTS if h not in ALLOWED_HOSTS]
 CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS")
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 

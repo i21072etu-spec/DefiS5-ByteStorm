@@ -1,0 +1,42 @@
+[
+ {
+  "id": 4,
+  "realise_le": "2026-12-04T04:00:00.000000+01:00",
+  "temps_reaction_ms": 310,
+  "erreurs": 0,
+  "score": 94,
+  "statut": "ok",
+  "mode": "manuel",
+  "repondu": true
+ },
+ {
+  "id": 3,
+  "realise_le": "2026-12-03T22:00:00.000000+01:00",
+  "temps_reaction_ms": 352,
+  "erreurs": 0,
+  "score": 85,
+  "statut": "ok",
+  "mode": "manuel",
+  "repondu": true
+ },
+ {
+  "id": 2,
+  "realise_le": "2026-12-03T16:00:00.000000+01:00",
+  "temps_reaction_ms": 298,
+  "erreurs": 0,
+  "score": 96,
+  "statut": "ok",
+  "mode": "manuel",
+  "repondu": true
+ },
+ {
+  "id": 1,
+  "realise_le": "2026-12-03T10:00:00.000000+01:00",
+  "temps_reaction_ms": 377,
+  "erreurs": 0,
+  "score": 80,
+  "statut": "ok",
+  "mode": "manuel",
+  "repondu": true
+ }
+]

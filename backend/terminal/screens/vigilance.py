@@ -14,7 +14,8 @@ VERDICT = {
     "fatigue": ("▲  FATIGUE", "yellow"),
     "danger": ("✘  DANGER", "red"),
 }
-SOURCE_LABEL = {"terminal": "via terminal", "web": "site web", "seed": "historique"}
+SOURCE_LABEL = {"terminal": "via terminal", "web": "site web", "seed": "historique",
+                "auto": "contrôle auto"}
 
 NAV = [
     ("/vigilance", "Nouveau test"),
@@ -156,7 +157,7 @@ def hq(report: dict, *, color: bool, base: str) -> str:
                 src = paint(src, "yellow", color=color)
             rows.append([_date_time(h["created_at"]), f"{h['score']}/{h['total']}", level, src])
         lines += ["  " + line for line in table(["Date", "Score", "Niveau", "Source"], rows, color=color,
-                                                 widths=[12, 6, 8, 14])]
+                                                 widths=[12, 7, 8, 14])]
     else:
         lines.append(paint("  Aucun test pour l'instant.", "gray", color=color))
     lines += ["", paint("Faire un nouveau test :", "bold", color=color),

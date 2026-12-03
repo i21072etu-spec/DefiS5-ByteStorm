@@ -1,0 +1,24 @@
+[
+ {
+  "id": 1,
+  "code": "QrX16",
+  "nom": "Mule robotisée 4x4",
+  "role": "Transport, passages difficiles, rapatriement automatique",
+  "batterie": 82.0,
+  "latitude": -24.7275,
+  "longitude": 15.342,
+  "statut": "En veille",
+  "mis_a_jour": "2026-12-04T05:54:00.000000+01:00"
+ },
+ {
+  "id": 2,
+  "code": "CH2019",
+  "nom": "Robot sentinelle",
+  "role": "Ronde autour du camp, détection des dangers",
+  "batterie": 64.0,
+  "latitude": -24.7275,
+  "longitude": 15.342,
+  "statut": "En veille",
+  "mis_a_jour": "2026-12-04T05:54:00.000000+01:00"
+ }
+]

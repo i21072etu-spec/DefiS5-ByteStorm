@@ -18,16 +18,19 @@ from django.urls import re_path
 from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
 
-from explorer.services import Invalid, NotFound, cockpit, missions, vigilance
+from explorer.services import Invalid, NotFound, Unavailable
 from terminal import render
 from terminal.screens import base as base_screens
 from terminal.screens import sms as sms_screens
+from terminal.sources import services_for
 
 logger = logging.getLogger(__name__)
 
 TEXT = "text/plain; charset=utf-8"
 SIZE_TEXT = "Cette page : {} Ko · lisible par liaison satellite."
 ANIM_MAX_SECONDS = 8.0
+UNAVAILABLE_TEXT = ("Service principal injoignable : l'application principale ne répond pas. "
+                    "Réessayez dans quelques secondes.")
 
 FRONTEND_MISSING = """<!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><title>Namib Cockpit</title></head>
@@ -91,6 +94,9 @@ def terminal_route(view):
             body, status = base_screens.error(str(exc), 404, **ctx), 404
         except Invalid as exc:
             body, status = base_screens.error(str(exc), 400, **ctx), 400
+        except Unavailable as exc:
+            logger.warning("principal API unavailable: %s (%s)", request.path, exc)
+            body, status = base_screens.error(UNAVAILABLE_TEXT, 503, **ctx), 503
         except Exception:
             logger.exception("terminal view failed: %s", request.path)
             body, status = base_screens.error("Erreur interne", 500, **ctx), 500
@@ -104,6 +110,8 @@ def terminal_route(view):
 
 @terminal_route
 def home(request, ctx):
+    src = services_for(request)
+    cockpit, missions, vigilance = src.cockpit, src.missions, src.vigilance
     summaries = {
         "cockpit": cockpit.summary(),
         "missions": missions.summary(),
@@ -117,8 +125,9 @@ def help_view(request, ctx):
     return base_screens.help(**ctx)
 
 
-def _sms_data() -> dict:
-    """Plain dict for terminal.screens.sms, from the existing services."""
+def _sms_data(src) -> dict:
+    """Plain dict for terminal.screens.sms, from the existing services (`src` = services_for)."""
+    cockpit, missions, vigilance = src.cockpit, src.missions, src.vigilance
     c = cockpit.summary()
     alerts = [a for a in cockpit.list_alerts(active_only=True) if a["level"] in ("danger", "warning")]
     alerts.sort(key=lambda a: a["level"] != "danger")  # stable: danger first, newest first
@@ -140,7 +149,7 @@ def _sms_data() -> dict:
 
 @terminal_route
 def sms(request, ctx):
-    data = _sms_data()
+    data = _sms_data(services_for(request))
     if "brut" in request.GET or "raw" in request.GET:
         # The SMS itself (<= 160 chars), wrapped at the "|" separators so no line
         # exceeds 80 columns (challenge hard rule). Join the lines to get the SMS back.

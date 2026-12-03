@@ -1,0 +1,27 @@
+{
+ "id": 1,
+ "statut": "ok",
+ "prochaine_echeance": "2026-12-04T04:00:00+01:00",
+ "categorie_label": "Santé",
+ "realisations": [
+  {
+   "id": 1,
+   "realisee_le": "2026-12-03T04:00:00.000000+01:00",
+   "conforme": true,
+   "commentaire": ""
+  }
+ ],
+ "titre": "Bilan de santé matinal",
+ "categorie": "sante",
+ "description": "",
+ "etapes": [
+  "Pesée à jeun",
+  "Tension artérielle",
+  "Température",
+  "Échantillon urinaire",
+  "Questionnaire sommeil"
+ ],
+ "frequence_heures": 24,
+ "duree_minutes": 20,
+ "derniere_realisation": "2026-12-04T06:00:00.000000+01:00"
+}

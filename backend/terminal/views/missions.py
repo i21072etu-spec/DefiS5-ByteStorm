@@ -7,7 +7,7 @@ Pattern: CONTRACT section 5.
 from django.urls import re_path
 
 from explorer.services import Invalid
-from explorer.services import missions as svc
+from terminal.sources import services_for
 from terminal.screens import missions as scr
 from terminal.views_base import terminal_route
 
@@ -37,10 +37,12 @@ def _charge(value):
 
 
 def task_list(request, ctx):
+    svc = services_for(request).missions
     return scr.tasks(svc.list_tasks(request.GET.get("jour")), **ctx)
 
 
 def task_detail(request, ctx, task_id):
+    svc = services_for(request).missions
     if request.method == "POST":
         done = _flag(request.POST.get("fait"), default=True)
         return scr.task_done(svc.complete_task(int(task_id), done, "terminal"), **ctx)
@@ -48,6 +50,7 @@ def task_detail(request, ctx, task_id):
 
 
 def pack(request, ctx):
+    svc = services_for(request).missions
     if request.method == "POST":
         slug = request.POST.get("item", "").strip().lower()
         res = svc.update_pack_item(slug, _flag(request.POST.get("present")),

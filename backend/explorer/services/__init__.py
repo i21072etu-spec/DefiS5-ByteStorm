@@ -21,6 +21,10 @@ class Invalid(ServiceError):
     pass
 
 
+class Unavailable(ServiceError):
+    """A remote data source (the principal app's REST API) did not answer: HTTP 503."""
+
+
 @cache
 def _load(module, name):
     with open(settings.FIXTURES_DIR / module / f"{name}.json", encoding="utf-8") as f:

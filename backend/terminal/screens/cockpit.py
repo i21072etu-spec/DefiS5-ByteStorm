@@ -265,15 +265,21 @@ def dashboard(d: dict, *, color: bool, base: str, history: dict | None = None) -
         lines.append("")
 
     lines.append(paint("  MÉTÉO", "bold", "cyan", color=color))
-    lines += _forecast(d["forecast"], color)
+    if d["forecast"]:
+        lines += _forecast(d["forecast"], color)
+    else:
+        lines.append(paint("  Aucune prévision météo disponible.", "gray", color=color))
     lines.append("")
 
     lines.append(paint("  ITINÉRAIRE", "bold", "cyan", color=color))
     done, total = d["waypoints_reached"], d["waypoints_total"]
-    lines.append("  " + paint(bar(done, total or 1, 24), "green", color=color)
-                 + f"  {done}/{total} étapes atteintes")
+    if total:
+        lines.append("  " + paint(bar(done, total, 24), "green", color=color)
+                     + f"  {done}/{total} étapes atteintes")
     wp = d["next_waypoint"]
-    if wp:
+    if not total:
+        lines.append(paint("  Aucune étape prévue.", "gray", color=color))
+    elif wp:
         lines.append("  Prochaine étape : " + paint(_cut(wp["name"], 40), "bold", color=color)
                      + paint(f"  ({wp['lat']:.3f}, {wp['lon']:.3f})", "gray", color=color))
     else:

@@ -1,0 +1,106 @@
+{
+ "mesure": {
+  "id": 200,
+  "horodatage": "2026-12-04T05:58:48.000000+01:00",
+  "temperature_air": 41.3,
+  "temperature_sol": 44.4,
+  "humidite": 12.4,
+  "vent": 18.6,
+  "rythme_cardiaque": 104,
+  "temperature_corporelle": 37.1,
+  "hydratation": 43.2,
+  "spo2": 97.2,
+  "frequence_respiratoire": 14.0,
+  "tension_systolique": 118,
+  "tension_diastolique": 76,
+  "sources": {
+   "temperature_air": "open-meteo"
+  },
+  "batterie_camp": 74.5,
+  "latitude": -24.7262,
+  "longitude": 15.3366
+ },
+ "alertes": [
+  {
+   "id": 7,
+   "type": "hydratation",
+   "niveau": "attention",
+   "titre": "Déshydratation",
+   "message": "Valeur mesurée : 43.2",
+   "consigne": "Buvez 50 cl maintenant, puis 25 cl toutes les 20 min.",
+   "source": "Capteurs",
+   "cree_le": "2026-12-04T05:30:00.000000+01:00",
+   "acquittee": false,
+   "acquittee_le": null,
+   "resolue": false,
+   "signalee": false,
+   "resolue_le": null
+  },
+  {
+   "id": 6,
+   "type": "vent",
+   "niveau": "critique",
+   "titre": "Vent violent",
+   "message": "Valeur mesurée : 63",
+   "consigne": "Sécurisez le camp et reportez les sorties.",
+   "source": "Capteurs",
+   "cree_le": "2026-12-04T05:00:00.000000+01:00",
+   "acquittee": true,
+   "acquittee_le": "2026-12-04T05:06:00.000000+01:00",
+   "resolue": false,
+   "signalee": false,
+   "resolue_le": null
+  }
+ ],
+ "etat": "critique",
+ "taches": {
+  "en_retard": 2,
+  "a_faire": 3,
+  "total": 10
+ },
+ "vigilance": null,
+ "sortie": {
+  "id": 1,
+  "nom": "Relevés sur la dune rouge",
+  "statut": "preparation"
+ },
+ "robots": [
+  {
+   "id": 1,
+   "code": "QrX16",
+   "nom": "Mule robotisée 4x4",
+   "role": "Transport, passages difficiles, rapatriement automatique",
+   "batterie": 82.0,
+   "latitude": -24.7275,
+   "longitude": 15.342,
+   "statut": "En veille",
+   "mis_a_jour": "2026-12-04T05:54:00.000000+01:00"
+  },
+  {
+   "id": 2,
+   "code": "CH2019",
+   "nom": "Robot sentinelle",
+   "role": "Ronde autour du camp, détection des dangers",
+   "batterie": 64.0,
+   "latitude": -24.7275,
+   "longitude": 15.342,
+   "statut": "En veille",
+   "mis_a_jour": "2026-12-04T05:54:00.000000+01:00"
+  }
+ ],
+ "contact": {
+  "id": 1,
+  "telephone": "+264 81 000 0000"
+ },
+ "contacts": [
+  {
+   "id": 1,
+   "telephone": "+264 81 000 0000"
+  }
+ ],
+ "profil_complet": true,
+ "capteurs": {
+  "meteo": "reelle",
+  "appareils": {}
+ }
+}

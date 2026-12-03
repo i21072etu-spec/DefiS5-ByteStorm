@@ -1,0 +1,21 @@
+{
+ "alerte": {
+  "id": 9,
+  "type": "serpent",
+  "niveau": "critique",
+  "titre": "Serpent signalé",
+  "message": "Serpent au nord du camp",
+  "consigne": "Éloignez-vous lentement, sans gestes brusques.",
+  "source": "Explorateur",
+  "cree_le": "2026-12-04T06:00:00.000000+01:00",
+  "acquittee": true,
+  "acquittee_le": "2026-12-04T06:00:00.000000+01:00",
+  "resolue": false,
+  "signalee": true,
+  "resolue_le": null
+ },
+ "contact": {
+  "id": 1,
+  "telephone": "+264 81 000 0000"
+ }
+}

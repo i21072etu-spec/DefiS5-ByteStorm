@@ -259,7 +259,14 @@ def _pack_table(items: list, color: bool) -> list[str]:
 def pack(status: dict, *, color: bool, base: str) -> str:
     count = len(status["missing"]) + len(status["low_charge"])
     right = "prêt" if status["ready"] else plural(count, "problème", "problèmes")
+    if not status["items"]:
+        right = "aucune sortie"
     lines = header("PAQUETAGE DE SORTIE", right, color=color)
+    if not status["items"]:
+        lines += [paint("  Aucune sortie en préparation : aucun paquetage à vérifier.", "gray",
+                        color=color), ""]
+        lines += footer([NAV[0]] + NAV[2:], color=color, base=base)
+        return fit80(lines)
     lines += _ready_verdict(status["ready"], color)
     lines.append("")
     lines += _pack_table(status["items"], color)

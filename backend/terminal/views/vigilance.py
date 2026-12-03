@@ -6,13 +6,14 @@ Pattern: CONTRACT section 5.
 
 from django.urls import re_path
 
-from explorer.services import vigilance as svc
 from terminal.screens import vigilance as scr
+from terminal.sources import services_for
 from terminal.views_base import terminal_route
 
 
 @terminal_route
 def vigilance_test(request, ctx):
+    svc = services_for(request).vigilance
     if request.method == "POST":
         test_id = request.POST.get("test", "").strip() or None
         res = svc.submit_test(request.POST.get("reponses", ""), test_id, "terminal")
@@ -22,6 +23,7 @@ def vigilance_test(request, ctx):
 
 @terminal_route
 def hq(request, ctx):
+    svc = services_for(request).vigilance
     return scr.hq(svc.hq_report(), **ctx)
 
 

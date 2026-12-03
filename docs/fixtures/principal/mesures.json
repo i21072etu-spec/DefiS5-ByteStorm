@@ -1,0 +1,170 @@
+[
+ {
+  "id": 100,
+  "horodatage": "2026-12-03T06:00:00.000000+01:00",
+  "temperature_air": 22.0,
+  "temperature_sol": 25.1,
+  "humidite": 12.4,
+  "vent": 18.6,
+  "rythme_cardiaque": 68,
+  "temperature_corporelle": 37.1,
+  "hydratation": 80,
+  "spo2": 97.2,
+  "frequence_respiratoire": 14.0,
+  "tension_systolique": 118,
+  "tension_diastolique": 76,
+  "sources": {
+   "temperature_air": "open-meteo"
+  },
+  "batterie_camp": 74.5,
+  "latitude": -24.7262,
+  "longitude": 15.3366
+ },
+ {
+  "id": 101,
+  "horodatage": "2026-12-03T09:00:00.000000+01:00",
+  "temperature_air": 25.0,
+  "temperature_sol": 28.1,
+  "humidite": 12.4,
+  "vent": 18.6,
+  "rythme_cardiaque": 73,
+  "temperature_corporelle": 37.1,
+  "hydratation": 77,
+  "spo2": 97.2,
+  "frequence_respiratoire": 14.0,
+  "tension_systolique": 118,
+  "tension_diastolique": 76,
+  "sources": {
+   "temperature_air": "open-meteo"
+  },
+  "batterie_camp": 74.5,
+  "latitude": -24.7262,
+  "longitude": 15.3366
+ },
+ {
+  "id": 102,
+  "horodatage": "2026-12-03T12:00:00.000000+01:00",
+  "temperature_air": 28.0,
+  "temperature_sol": 31.1,
+  "humidite": 12.4,
+  "vent": 18.6,
+  "rythme_cardiaque": 78,
+  "temperature_corporelle": 37.1,
+  "hydratation": 74,
+  "spo2": 97.2,
+  "frequence_respiratoire": 14.0,
+  "tension_systolique": 118,
+  "tension_diastolique": 76,
+  "sources": {
+   "temperature_air": "open-meteo"
+  },
+  "batterie_camp": 74.5,
+  "latitude": -24.7262,
+  "longitude": 15.3366
+ },
+ {
+  "id": 103,
+  "horodatage": "2026-12-03T15:00:00.000000+01:00",
+  "temperature_air": 31.0,
+  "temperature_sol": 34.1,
+  "humidite": 12.4,
+  "vent": 18.6,
+  "rythme_cardiaque": 83,
+  "temperature_corporelle": 37.1,
+  "hydratation": 71,
+  "spo2": 97.2,
+  "frequence_respiratoire": 14.0,
+  "tension_systolique": 118,
+  "tension_diastolique": 76,
+  "sources": {
+   "temperature_air": "open-meteo"
+  },
+  "batterie_camp": 74.5,
+  "latitude": -24.7262,
+  "longitude": 15.3366
+ },
+ {
+  "id": 104,
+  "horodatage": "2026-12-03T18:00:00.000000+01:00",
+  "temperature_air": 34.0,
+  "temperature_sol": 37.1,
+  "humidite": 12.4,
+  "vent": 18.6,
+  "rythme_cardiaque": 88,
+  "temperature_corporelle": 37.1,
+  "hydratation": 68,
+  "spo2": 97.2,
+  "frequence_respiratoire": 14.0,
+  "tension_systolique": 118,
+  "tension_diastolique": 76,
+  "sources": {
+   "temperature_air": "open-meteo"
+  },
+  "batterie_camp": 74.5,
+  "latitude": -24.7262,
+  "longitude": 15.3366
+ },
+ {
+  "id": 105,
+  "horodatage": "2026-12-03T21:00:00.000000+01:00",
+  "temperature_air": 37.0,
+  "temperature_sol": 40.1,
+  "humidite": 12.4,
+  "vent": 18.6,
+  "rythme_cardiaque": 93,
+  "temperature_corporelle": 37.1,
+  "hydratation": 65,
+  "spo2": 97.2,
+  "frequence_respiratoire": 14.0,
+  "tension_systolique": 118,
+  "tension_diastolique": 76,
+  "sources": {
+   "temperature_air": "open-meteo"
+  },
+  "batterie_camp": 74.5,
+  "latitude": -24.7262,
+  "longitude": 15.3366
+ },
+ {
+  "id": 106,
+  "horodatage": "2026-12-04T00:00:00.000000+01:00",
+  "temperature_air": 40.0,
+  "temperature_sol": 43.1,
+  "humidite": 12.4,
+  "vent": 18.6,
+  "rythme_cardiaque": 98,
+  "temperature_corporelle": 37.1,
+  "hydratation": 62,
+  "spo2": 97.2,
+  "frequence_respiratoire": 14.0,
+  "tension_systolique": 118,
+  "tension_diastolique": 76,
+  "sources": {
+   "temperature_air": "open-meteo"
+  },
+  "batterie_camp": 74.5,
+  "latitude": -24.7262,
+  "longitude": 15.3366
+ },
+ {
+  "id": 107,
+  "horodatage": "2026-12-04T03:00:00.000000+01:00",
+  "temperature_air": 43.0,
+  "temperature_sol": 46.1,
+  "humidite": 12.4,
+  "vent": 18.6,
+  "rythme_cardiaque": 103,
+  "temperature_corporelle": 37.1,
+  "hydratation": 59,
+  "spo2": 97.2,
+  "frequence_respiratoire": 14.0,
+  "tension_systolique": 118,
+  "tension_diastolique": 76,
+  "sources": {
+   "temperature_air": "open-meteo"
+  },
+  "batterie_camp": 74.5,
+  "latitude": -24.7262,
+  "longitude": 15.3366
+ }
+]

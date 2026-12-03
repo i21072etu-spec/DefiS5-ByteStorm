@@ -1,0 +1,65 @@
+[
+ {
+  "id": 1,
+  "nom": "Camp de base « Namib-1 »",
+  "type": "camp",
+  "latitude": -24.7275,
+  "longitude": 15.342,
+  "ordre": 0,
+  "description": "Tente, station météo, panneaux solaires, éolienne"
+ },
+ {
+  "id": 2,
+  "nom": "Dune rouge",
+  "type": "etape",
+  "latitude": -24.724,
+  "longitude": 15.333,
+  "ordre": 1,
+  "description": "Relevés de température du sable"
+ },
+ {
+  "id": 3,
+  "nom": "Pan d'argile",
+  "type": "etape",
+  "latitude": -24.731,
+  "longitude": 15.326,
+  "ordre": 2,
+  "description": "Prélèvements d'échantillons"
+ },
+ {
+  "id": 4,
+  "nom": "Citerne d'eau",
+  "type": "eau",
+  "latitude": -24.738,
+  "longitude": 15.335,
+  "ordre": 3,
+  "description": "Réserve de 200 L"
+ },
+ {
+  "id": 5,
+  "nom": "Hélisurface Alpha",
+  "type": "helisurface",
+  "latitude": -24.7215,
+  "longitude": 15.348,
+  "ordre": 10,
+  "description": "Zone d'atterrissage principale"
+ },
+ {
+  "id": 6,
+  "nom": "Hélisurface Bravo",
+  "type": "helisurface",
+  "latitude": -24.74,
+  "longitude": 15.32,
+  "ordre": 11,
+  "description": "Zone de secours"
+ },
+ {
+  "id": 7,
+  "nom": "Lit d'oued",
+  "type": "danger",
+  "latitude": -24.733,
+  "longitude": 15.344,
+  "ordre": 20,
+  "description": "Risque de crue soudaine en cas d'orage"
+ }
+]

@@ -1,0 +1,192 @@
+[
+ {
+  "id": 1,
+  "statut": "en_retard",
+  "prochaine_echeance": "2026-12-04T04:00:00+01:00",
+  "categorie_label": "Santé",
+  "realisations": [
+   {
+    "id": 1,
+    "realisee_le": "2026-12-03T04:00:00.000000+01:00",
+    "conforme": true,
+    "commentaire": ""
+   }
+  ],
+  "titre": "Bilan de santé matinal",
+  "categorie": "sante",
+  "description": "",
+  "etapes": [
+   "Pesée à jeun",
+   "Tension artérielle",
+   "Température",
+   "Échantillon urinaire",
+   "Questionnaire sommeil"
+  ],
+  "frequence_heures": 24,
+  "duree_minutes": 20,
+  "derniere_realisation": "2026-12-03T04:00:00.000000+01:00"
+ },
+ {
+  "id": 2,
+  "statut": "ok",
+  "prochaine_echeance": "2026-12-04T09:00:00+01:00",
+  "categorie_label": "Santé",
+  "realisations": [
+   {
+    "id": 2,
+    "realisee_le": "2026-12-04T03:00:00.000000+01:00",
+    "conforme": true,
+    "commentaire": ""
+   }
+  ],
+  "titre": "Prise de constantes",
+  "categorie": "sante",
+  "description": "",
+  "etapes": [
+   "Fréquence cardiaque au repos",
+   "SpO2",
+   "Température corporelle"
+  ],
+  "frequence_heures": 6,
+  "duree_minutes": 5,
+  "derniere_realisation": "2026-12-04T03:00:00.000000+01:00"
+ },
+ {
+  "id": 3,
+  "statut": "ok",
+  "prochaine_echeance": "2026-12-05T10:00:00+01:00",
+  "categorie_label": "Maintenance",
+  "realisations": [
+   {
+    "id": 3,
+    "realisee_le": "2026-12-03T10:00:00.000000+01:00",
+    "conforme": true,
+    "commentaire": ""
+   }
+  ],
+  "titre": "Nettoyage des panneaux solaires",
+  "categorie": "maintenance",
+  "description": "",
+  "etapes": [
+   "Couper le contrôleur",
+   "Brosser le sable à sec",
+   "Vérifier les connecteurs",
+   "Relever le rendement"
+  ],
+  "frequence_heures": 48,
+  "duree_minutes": 30,
+  "derniere_realisation": "2026-12-03T10:00:00.000000+01:00"
+ },
+ {
+  "id": 4,
+  "statut": "en_retard",
+  "prochaine_echeance": "2026-12-03T22:00:00+01:00",
+  "categorie_label": "Maintenance",
+  "realisations": [
+   {
+    "id": 4,
+    "realisee_le": "2026-11-30T22:00:00.000000+01:00",
+    "conforme": true,
+    "commentaire": ""
+   }
+  ],
+  "titre": "Contrôle de l'éolienne",
+  "categorie": "maintenance",
+  "description": "",
+  "etapes": [
+   "Inspection des pales",
+   "Serrage du mât",
+   "Test de charge"
+  ],
+  "frequence_heures": 72,
+  "duree_minutes": 25,
+  "derniere_realisation": "2026-11-30T22:00:00.000000+01:00"
+ },
+ {
+  "id": 5,
+  "statut": "bientot",
+  "prochaine_echeance": "2026-12-04T07:00:00+01:00",
+  "categorie_label": "Systèmes de survie",
+  "realisations": [
+   {
+    "id": 5,
+    "realisee_le": "2026-12-03T07:00:00.000000+01:00",
+    "conforme": true,
+    "commentaire": ""
+   }
+  ],
+  "titre": "Filtration de l'eau",
+  "categorie": "survie",
+  "description": "",
+  "etapes": [
+   "Contrôle de la membrane",
+   "Test de potabilité",
+   "Relevé du volume filtré"
+  ],
+  "frequence_heures": 24,
+  "duree_minutes": 15,
+  "derniere_realisation": "2026-12-03T07:00:00.000000+01:00"
+ },
+ {
+  "id": 6,
+  "statut": "en_retard",
+  "prochaine_echeance": "2026-12-04T05:00:00+01:00",
+  "categorie_label": "Camp",
+  "realisations": [
+   {
+    "id": 6,
+    "realisee_le": "2026-12-03T17:00:00.000000+01:00",
+    "conforme": true,
+    "commentaire": ""
+   }
+  ],
+  "titre": "Ronde de sécurité du camp",
+  "categorie": "camp",
+  "description": "",
+  "etapes": [
+   "Haubans de la tente",
+   "Traces d'animaux",
+   "Rangement du matériel"
+  ],
+  "frequence_heures": 12,
+  "duree_minutes": 15,
+  "derniere_realisation": "2026-12-03T17:00:00.000000+01:00"
+ },
+ {
+  "id": 7,
+  "statut": "a_faire",
+  "prochaine_echeance": "2026-12-04T06:00:00+01:00",
+  "categorie_label": "Protocole scientifique",
+  "realisations": [],
+  "titre": "Relevé météo manuel",
+  "categorie": "science",
+  "description": "",
+  "etapes": [
+   "Anémomètre",
+   "Thermomètre au sol",
+   "Photo du ciel"
+  ],
+  "frequence_heures": 6,
+  "duree_minutes": 10,
+  "derniere_realisation": null
+ },
+ {
+  "id": 8,
+  "statut": "a_faire",
+  "prochaine_echeance": "2026-12-04T06:00:00+01:00",
+  "categorie_label": "Protocole scientifique",
+  "realisations": [],
+  "titre": "Prélèvement d'échantillons de sable",
+  "categorie": "science",
+  "description": "",
+  "etapes": [
+   "Étiqueter les tubes",
+   "Prélever à 3 profondeurs",
+   "Photographier le site",
+   "Stocker au frais"
+  ],
+  "frequence_heures": 0,
+  "duree_minutes": 40,
+  "derniere_realisation": null
+ }
+]

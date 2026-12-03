@@ -1,0 +1,15 @@
+{
+ "id": 7,
+ "type": "hydratation",
+ "niveau": "attention",
+ "titre": "Déshydratation",
+ "message": "Valeur mesurée : 43.2",
+ "consigne": "Buvez 50 cl maintenant, puis 25 cl toutes les 20 min.",
+ "source": "Capteurs",
+ "cree_le": "2026-12-04T05:30:00.000000+01:00",
+ "acquittee": true,
+ "acquittee_le": "2026-12-04T06:00:00.000000+01:00",
+ "resolue": false,
+ "signalee": false,
+ "resolue_le": null
+}

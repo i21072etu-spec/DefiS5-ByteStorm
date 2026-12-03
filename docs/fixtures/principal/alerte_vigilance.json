@@ -1,0 +1,15 @@
+{
+ "id": 8,
+ "type": "vigilance",
+ "niveau": "attention",
+ "titre": "Vigilance en baisse",
+ "message": "Score 64/100, temps de réaction moyen 280 ms.",
+ "consigne": "Faites une pause de 20 minutes et hydratez-vous avant toute tâche à risque.",
+ "source": "Test de vigilance",
+ "cree_le": "2026-12-04T06:00:00.000000+01:00",
+ "acquittee": false,
+ "acquittee_le": null,
+ "resolue": false,
+ "signalee": false,
+ "resolue_le": null
+}
