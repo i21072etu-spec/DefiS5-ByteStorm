@@ -1,0 +1,14 @@
+{
+  "day": "2026-12-04",
+  "done": 2,
+  "total": 7,
+  "tasks": [
+    {"id": 21, "title": "Bilan de santé du matin (pouls, tension, poids)", "category": "sante", "scheduled_for": "2026-12-04", "recurrence": "daily", "done": true, "done_at": "2026-12-04T05:50:00+02:00", "done_source": "web"},
+    {"id": 22, "title": "Prélèvement salivaire, protocole IDEE", "category": "sante", "scheduled_for": "2026-12-04", "recurrence": "once", "done": false, "done_at": null, "done_source": ""},
+    {"id": 23, "title": "Nettoyer les panneaux solaires", "category": "maintenance", "scheduled_for": "2026-12-04", "recurrence": "daily", "done": true, "done_at": "2026-12-04T05:55:00+02:00", "done_source": "terminal"},
+    {"id": 24, "title": "Vérifier l'éolienne et ses haubans", "category": "maintenance", "scheduled_for": "2026-12-04", "recurrence": "once", "done": false, "done_at": null, "done_source": ""},
+    {"id": 25, "title": "Contrôler la filtration d'eau", "category": "securite", "scheduled_for": "2026-12-04", "recurrence": "daily", "done": false, "done_at": null, "done_source": ""},
+    {"id": 27, "title": "Recharger et tester la balise de détresse", "category": "securite", "scheduled_for": "2026-12-04", "recurrence": "once", "done": false, "done_at": null, "done_source": ""},
+    {"id": 26, "title": "Ronde du camp avec le robot CH2019", "category": "camp", "scheduled_for": "2026-12-04", "recurrence": "daily", "done": false, "done_at": null, "done_source": ""}
+  ]
+}

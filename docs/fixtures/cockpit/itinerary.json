@@ -1,0 +1,6 @@
+[
+  {"order": 1, "name": "Camp de base (Sesriem)", "lat": -24.486, "lon": 15.801, "reached": true},
+  {"order": 2, "name": "Dune 45", "lat": -24.733, "lon": 15.470, "reached": true},
+  {"order": 3, "name": "Hélisurface de Sossusvlei", "lat": -24.728, "lon": 15.342, "reached": false},
+  {"order": 4, "name": "Deadvlei", "lat": -24.759, "lon": 15.295, "reached": false}
+]

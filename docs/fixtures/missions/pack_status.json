@@ -1,0 +1,15 @@
+{
+  "ready": false,
+  "items": [
+    {"slug": "radio-sat", "name": "Radio satellite Iridium", "category": "communication", "required": true, "present": true, "charge_pct": 90, "min_charge_pct": 80, "ok": true, "updated_at": "2026-12-04T05:40:00+02:00", "updated_source": "web"},
+    {"slug": "telephone", "name": "Téléphone satellite", "category": "communication", "required": true, "present": true, "charge_pct": 45, "min_charge_pct": 70, "ok": false, "updated_at": "2026-12-04T05:40:00+02:00", "updated_source": "web"},
+    {"slug": "eau", "name": "Eau (6 L)", "category": "eau", "required": true, "present": true, "charge_pct": null, "min_charge_pct": null, "ok": true, "updated_at": "2026-12-04T05:41:00+02:00", "updated_source": "seed"},
+    {"slug": "balise", "name": "Balise de détresse", "category": "securite", "required": true, "present": true, "charge_pct": 100, "min_charge_pct": 90, "ok": true, "updated_at": "2026-12-04T05:41:00+02:00", "updated_source": "seed"},
+    {"slug": "trousse", "name": "Trousse de secours", "category": "securite", "required": true, "present": false, "charge_pct": null, "min_charge_pct": null, "ok": false, "updated_at": "2026-12-04T05:41:00+02:00", "updated_source": "seed"},
+    {"slug": "gps", "name": "GPS de randonnée", "category": "technique", "required": true, "present": true, "charge_pct": 100, "min_charge_pct": 50, "ok": true, "updated_at": "2026-12-04T05:42:00+02:00", "updated_source": "seed"},
+    {"slug": "lampe", "name": "Lampe frontale", "category": "technique", "required": false, "present": true, "charge_pct": 30, "min_charge_pct": 20, "ok": true, "updated_at": "2026-12-04T05:42:00+02:00", "updated_source": "seed"},
+    {"slug": "vivres", "name": "Rations lyophilisées (2 jours)", "category": "vivres", "required": true, "present": true, "charge_pct": null, "min_charge_pct": null, "ok": true, "updated_at": "2026-12-04T05:42:00+02:00", "updated_source": "seed"}
+  ],
+  "missing": ["Trousse de secours"],
+  "low_charge": ["Téléphone satellite"]
+}

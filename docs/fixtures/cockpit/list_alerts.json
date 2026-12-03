@@ -1,0 +1,5 @@
+[
+  {"id": 12, "level": "danger", "kind": "serpent", "message": "CH2019 : serpent détecté à 40 m au nord-est du camp", "source": "capteur", "created_at": "2026-12-04T05:42:00+02:00", "acknowledged": false, "acknowledged_at": null, "ack_source": ""},
+  {"id": 11, "level": "warning", "kind": "chaleur", "message": "Température au sol 47 °C : risque de coup de chaleur, buvez 50 cl", "source": "capteur", "created_at": "2026-12-04T05:30:00+02:00", "acknowledged": false, "acknowledged_at": null, "ack_source": ""},
+  {"id": 9, "level": "info", "kind": "batterie", "message": "QrX16 : batterie à 64 %, recharge solaire en cours", "source": "capteur", "created_at": "2026-12-03T18:10:00+02:00", "acknowledged": true, "acknowledged_at": "2026-12-03T18:15:00+02:00", "ack_source": "web"}
+]

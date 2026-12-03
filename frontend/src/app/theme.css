@@ -1,0 +1,22 @@
+/* Owner: Person C (docs/roles/ROLE-front-flair.md, task 2): "desert night" theme. */
+:root {
+  --bg: #14110f;
+  --panel: #1f1a16;
+  --sand: #e8c99b;
+  --orange: #f08a24;
+  --ok: #4caf50;
+  --warn: #f2c037;
+  --danger: #e5484d;
+  --text: #f4ede4;
+  font-family: system-ui, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+body { margin: 0; }
+.nav { display: flex; gap: 1rem; align-items: center; padding: 0.75rem 1rem; background: var(--panel); }
+.nav a { color: var(--sand); text-decoration: none; }
+.nav a.active { color: var(--orange); font-weight: bold; }
+main { padding: 1rem; max-width: 1100px; margin: 0 auto; }
+pre { background: var(--panel); padding: 1rem; overflow: auto; }
+.error { color: var(--danger); }

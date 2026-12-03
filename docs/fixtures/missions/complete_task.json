@@ -1,0 +1,4 @@
+{
+  "task": {"id": 22, "title": "Prélèvement salivaire, protocole IDEE", "category": "sante", "scheduled_for": "2026-12-04", "recurrence": "once", "done": true, "done_at": "2026-12-04T06:02:00+02:00", "done_source": "terminal", "notes": "Échantillon à conserver à 4 °C dans la glacière solaire. Noter l'heure exacte du prélèvement."},
+  "progress": {"done": 3, "total": 7}
+}

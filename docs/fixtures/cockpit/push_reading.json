@@ -1,0 +1,6 @@
+{
+  "reading": {"kind": "temperature", "label": "Température", "value": 52, "unit": "°C", "status": "danger", "recorded_at": "2026-12-04T06:01:00+02:00"},
+  "new_alerts": [
+    {"id": 13, "level": "danger", "kind": "chaleur", "message": "Température 52 °C : danger, mettez-vous à l'ombre et hydratez-vous", "source": "terminal", "created_at": "2026-12-04T06:01:00+02:00", "acknowledged": false, "acknowledged_at": null, "ack_source": ""}
+  ]
+}

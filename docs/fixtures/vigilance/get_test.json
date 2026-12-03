@@ -1,0 +1,9 @@
+{
+  "test_id": "4-9-2",
+  "total": 3,
+  "questions": [
+    {"n": 1, "kind": "attention", "text": "Combien de fois la lettre « a » apparaît-elle dans le mot « caravane » ?", "choices": [{"letter": "a", "text": "2"}, {"letter": "b", "text": "3"}, {"letter": "c", "text": "4"}]},
+    {"n": 2, "kind": "calcul", "text": "Il vous reste 4,5 L d'eau et vous buvez 0,75 L par heure. Combien d'heures d'autonomie ?", "choices": [{"letter": "a", "text": "5 h"}, {"letter": "b", "text": "6 h"}, {"letter": "c", "text": "7 h"}]},
+    {"n": 3, "kind": "logique", "text": "Vous marchez vers le soleil couchant et le camp est dans votre dos. Où est le camp ?", "choices": [{"letter": "a", "text": "À l'est"}, {"letter": "b", "text": "Au nord"}, {"letter": "c", "text": "À l'ouest"}]}
+  ]
+}

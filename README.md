@@ -1,1 +1,81 @@
-# DefiS5-ByteStorm
+# DefiS5-ByteStorm: Namib Cockpit
+
+Nuit de l'Info 2026. The digital assistant of an explorer alone in the Namib
+desert (national subject "Sujet 2 Explorateur"), built with Django REST, React
+and PostgreSQL. It has three modules: **Cockpit**, **Missions** and **Vigilance**.
+
+The app also serves a terminal version for the challenge **"curl-moi ça"**.
+`curl -sL https://<our-site>` returns the app as 80-column text, while a browser
+on the same URL gets the React site.
+
+## Start here (everyone)
+
+1. Read `docs/TEAM-BRIEF.md` (3 minutes: who does what, the order of the night).
+2. Read `docs/CURL-CHALLENGE.md` (rules, scoring, traps).
+3. Read `docs/CONTRACT.md` (interfaces, file ownership, git rules).
+4. Follow **your** role doc, task by task:
+
+| Who | Role doc | Base layer + module | Branch |
+|---|---|---|---|
+| Mohamed | `docs/roles/ROLE-database.md` | Database + **Missions** | `feat/db-missions` |
+| Person B | `docs/roles/ROLE-backend.md` | Django and deploy + **Cockpit** | `feat/backend-cockpit` |
+| Person C | `docs/roles/ROLE-front-flair.md` | React shell and terminal look + **Vigilance** | `feat/front-vigilance` |
+
+Using an AI assistant? Give it `docs/TEAM-BRIEF.md`, `docs/CURL-CHALLENGE.md`,
+`docs/CONTRACT.md` and your role doc before asking for code. Every TODO in the
+code names its owner and task number.
+
+## Run locally
+
+```bash
+# Backend (from repo root)
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+cd backend && python manage.py migrate && python manage.py runserver   # :8000
+
+# Optional local Postgres (otherwise SQLite is used)
+docker compose up -d db
+
+# Frontend (second terminal)
+cd frontend && npm install
+VITE_USE_MOCKS=1 npm run dev     # :5173, data from docs/fixtures
+npm run dev                      # :5173, real API via the /api proxy
+
+# Tests
+cd backend && python manage.py test
+```
+
+Until the real code lands, every service in `backend/explorer/services/`
+returns the sample data in `docs/fixtures/<module>/`, so the API, terminal
+screens and React pages can be built from the first minute.
+
+## Layout
+
+```
+backend/config/       Django settings and root URLs              (Person B)
+backend/explorer/     models, seed, services/ and api/ per module (see CONTRACT)
+backend/terminal/     curl detection, views/ and screens/ per module, render.py
+frontend/src/app/     router, layout, API client, mocks, theme   (Person C)
+frontend/src/pages/   one page per module                        (module owner)
+docs/                 brief, challenge, contract, roles, fixtures
+```
+
+## Production
+
+One Docker image (`Dockerfile`) builds React and runs Django with gunicorn.
+Django serves `/api/`, the terminal screens and the React build on one domain
+(Railway). No Cloudflare or bot protection in front of it, because it blocks curl.
+
+## Jury demo
+
+```bash
+SITE=https://<our-site>                          # filled in at milestone M1b
+curl -sL $SITE                                   # home
+curl -sL $SITE/cockpit                           # dashboard
+curl -sL $SITE/missions                          # tasks of the day
+curl -sL -d "fait=1" $SITE/missions/22           # then open $SITE/missions in a browser
+curl -sL $SITE/sortie                            # is the pack ready?
+curl -sL -d "reponses=b,a,a" $SITE/vigilance     # vigilance test, report to HQ
+curl -sL $SITE/qg                                # Star Command
+```
