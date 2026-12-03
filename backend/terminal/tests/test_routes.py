@@ -15,6 +15,8 @@ from io import StringIO
 from django.core.management import call_command
 from django.test import TestCase
 
+from terminal import render
+
 ANSI_RE = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
 HTML_RE = re.compile(r"<[A-Za-z!/]")
 CURL = {"HTTP_USER_AGENT": "curl/8.7.1", "HTTP_ACCEPT": "*/*"}
@@ -44,6 +46,15 @@ ROUTES = [
     ("GET", "/nimporte/quoi", None, 404),
 ]
 CORE = {"/", "/aide", "/nimporte/quoi"}
+
+
+def render_ready():
+    """False while Person C's terminal/render.py is still the skeleton."""
+    try:
+        render.pad("", 1)
+    except NotImplementedError:
+        return False
+    return True
 
 
 def visible_width(line):
@@ -82,6 +93,7 @@ class TerminalRouteTests(TestCase):
 
     def test_every_route(self):
         pending = []
+        ready = render_ready()
         for method, path, data, expected in ROUTES:
             for query in ("", "?T"):
                 label = f"{method} {path}{query}"
@@ -91,8 +103,9 @@ class TerminalRouteTests(TestCase):
                     text = self.assertTerminalResponse(response, elapsed, label)
                     if query == "?T":
                         self.assertNotIn("\x1b", text, f"{label}: colour with ?T")
-                    if (response.status_code == 404 and expected != 404 and path not in CORE
-                            and "Page introuvable" in text):
+                    module_missing = (response.status_code == 404 and "Page introuvable" in text)
+                    render_missing = not ready and response.status_code == 500
+                    if expected != 404 and path not in CORE and (module_missing or render_missing):
                         pending.append(label)
                         continue
                     self.assertEqual(response.status_code, expected, label)
