@@ -40,6 +40,22 @@ kill -HUP "$(systemctl show defis5 -p MainPID --value)"
 
 A full restart needs sudo (run it yourself): `sudo systemctl restart defis5`.
 
+## Keep the demo alive until 11 December (crontab of `bytestorm`, no sudo)
+
+The seed data is tied to "today": without this, `/missions`, the forecast and the 24 h trend lines
+would be empty a few days after the night. Times are the VPS time (CET); Windhoek is CET+1.
+
+```
+# DefiS5 (port 8005 only)
+5 * * * * cd /var/www/DefiS5-ByteStorm/backend && ../.venv/bin/python manage.py tick_namib >> $HOME/defis5-cron.log 2>&1
+0 4 * * * cd /var/www/DefiS5-ByteStorm/backend && ../.venv/bin/python manage.py seed_namib >> $HOME/defis5-cron.log 2>&1
+```
+
+- `tick_namib` (every hour): one simulated reading per sensor, no alert.
+- `seed_namib` (04:00 CET = 05:00 Windhoek, daily): today's tasks, forecast and alerts again.
+  It wipes the previous day's terminal actions.
+- Check: `crontab -l`, `tail ~/defis5-cron.log`. Remove after 11 December: `crontab -r`.
+
 ## First install (done 2026-12-03)
 
 `~/defis5-root-setup.sh` on the VPS (run once with `sudo`): creates the

@@ -181,6 +181,42 @@ def verdict(text: str, style: str, *, color: bool) -> list[str]:
             paint(edge, style, color=color)]
 
 
+# Windows-safe mode (?ascii): every mapping keeps the width (1 char), except "→".
+ASCII_MAP = {
+    **dict.fromkeys("┌┐└┘├┤┬┴┼", "+"), "─": "-", "│": "|",
+    "█": "#", "▓": "=", "▒": "=", "░": ".",
+    **dict.fromkeys("▁▂▃▄", "_"), **dict.fromkeys("▅▆▇", "="),
+    "✔": "v", "✘": "x", "●": "*", "○": "o", "▲": "^", "▼": "v", "↑": "^", "↺": "o",
+    "•": "*", "·": ".", "≈": "~", "…": ".", "°": "o", "—": "-", "–": "-",
+    "\u2019": "'", "«": '"', "»": '"', "\u00a0": " ",
+}
+LATIN_EXTRA = "œŒ"
+
+
+def _ascii_char(ch: str) -> str:
+    if ch < "\x80":
+        return ch
+    if ch in ASCII_MAP:
+        return ASCII_MAP[ch]
+    if (ch.isalpha() and ord(ch) <= 0xFF) or ch in LATIN_EXTRA:
+        return ch  # accented letters stay (é è à ç ...)
+    return "?"
+
+
+def to_ascii(text: str) -> str:
+    """Windows-safe text: box drawing, blocks and symbols become ASCII, accents stay.
+    Escape codes are ASCII so they pass through unchanged. Lines keep their width,
+    except "→" which becomes "->" when the line still fits 80 columns (else ">")."""
+    out = []
+    for line in text.split("\n"):
+        line = "".join(ch if ch == "→" else _ascii_char(ch) for ch in line)
+        if "→" in line:
+            wide = line.replace("→", "->")
+            line = wide if visible_len(wide) <= WIDTH else line.replace("→", ">")
+        out.append(line)
+    return "\n".join(out)
+
+
 def fit80(lines: list[str]) -> str:
     rows = "\n".join(lines).split("\n")
     text = "\n".join(_rstrip(_truncate(line, WIDTH)) for line in rows)

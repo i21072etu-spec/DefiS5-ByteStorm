@@ -56,12 +56,15 @@ def spa_index(request):
     return HttpResponse(html, content_type="text/html; charset=utf-8")
 
 
-def with_size_line(body: str, color: bool) -> str:
-    """Append '  Cette page : 2,5 Ko · ...' (UTF-8 bytes of the final body, French comma)."""
+def with_size_line(body: str, color: bool, ascii: bool = False) -> str:
+    """Append '  Cette page : 2,5 Ko · ...' (UTF-8 bytes of the final body, French comma).
+    With ascii=True the line itself goes through render.to_ascii too."""
     head = body[:-1] if body.endswith("\n") else body
     kb, text = "0,0", None
     for _ in range(4):  # the line counts itself: iterate until the figure is stable
         line = "  " + render.paint(SIZE_TEXT.format(kb), "gray", color=color)
+        if ascii:
+            line = render.to_ascii(line)
         text = f"{head}\n{line}\n"
         new = f"{len(text.encode('utf-8')) / 1000:.1f}".replace(".", ",")
         if new == kb:
@@ -77,6 +80,7 @@ def terminal_route(view):
     streamed /anim or the raw /sms?brut, sent unchanged),
     with ctx = {"color": bool, "base": "https://site"}. Service errors become text
     error screens. POST answers 200 directly, never a redirect.
+    ?ascii (or ?A) passes str bodies through render.to_ascii (Windows consoles).
     """
 
     @csrf_exempt
@@ -102,7 +106,10 @@ def terminal_route(view):
             body, status = base_screens.error("Erreur interne", 500, **ctx), 500
         if isinstance(body, HttpResponseBase):
             return body
-        body = with_size_line(body, ctx["color"])
+        ascii_mode = "ascii" in request.GET or "A" in request.GET
+        if ascii_mode:
+            body = render.to_ascii(body)
+        body = with_size_line(body, ctx["color"], ascii=ascii_mode)
         return HttpResponse(body, status=status, content_type=TEXT)
 
     return wrapper

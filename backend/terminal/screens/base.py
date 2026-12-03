@@ -8,8 +8,8 @@ from collections.abc import Iterator
 
 from terminal.banner import BANNER as BANNER_LINES
 from terminal.banner import banner
-from terminal.render import (WIDTH, box, fit80, footer, header, paint, pad, plural, status_badge,
-                             wrap)
+from terminal.render import (WIDTH, _truncate, box, fit80, footer, header, paint, pad, plural,
+                             status_badge, wrap)
 
 # Descriptions stay short so each route fits on one line of the box with the real site URL.
 ROUTES = [
@@ -38,7 +38,8 @@ PURPOSE = [
     "Tout fonctionne aussi depuis un terminal, via une simple liaison texte.",
 ]
 
-SUBTITLE = "Nuit de l'Info 2026 · Sujet national : l'explorateur en conditions extrêmes"
+APP_NAME = "NAMIB COCKPIT"
+SUBTITLE = "Nuit de l'Info 2026 · l'explorateur en conditions extrêmes"
 
 INNER = WIDTH - 4
 
@@ -135,7 +136,11 @@ def _next_action_lines(summaries: dict, *, color: bool, base: str) -> list[str]:
 
 
 def home(summaries: dict, *, color: bool, base: str) -> str:
-    lines = [""] + banner(color=color) + ["", "  " + paint(SUBTITLE, "gray", color=color), ""]
+    # The application name as plain text (the banner is ASCII art), then the event.
+    rest = _truncate(f" · {SUBTITLE}", WIDTH - 2 - len(APP_NAME))
+    subtitle = ("  " + paint(APP_NAME, "bold", "yellow", color=color)
+                + paint(rest, "gray", color=color))
+    lines = [""] + banner(color=color) + ["", subtitle, ""]
     lines += [paint("  " + p, "bold", color=color) for p in PURPOSE]
     lines += ["", paint("  ÉTAT", "bold", "cyan", color=color)]
     lines += _module_lines(summaries, color=color)
@@ -168,7 +173,8 @@ def help(*, color: bool, base: str) -> str:
     tips = [
         "Ajoutez ?T à une adresse pour retirer les couleurs (ex. /missions?T).",
         "Ajoutez ?brut à /sms pour n'obtenir que le texte du SMS (80 colonnes).",
-        "Windows PowerShell : utilisez curl.exe au lieu de curl.",
+        "Windows : curl.exe au lieu de curl, puis chcp 65001 pour les accents.",
+        "Cadres mal affichés ? Ajoutez ?ascii à l'adresse (ex. /cockpit?ascii).",
         "Chaque page répond en moins de 10 secondes, en 80 colonnes.",
         "Le même lien ouvert dans un navigateur affiche le site web.",
     ]

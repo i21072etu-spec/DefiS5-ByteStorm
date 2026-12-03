@@ -21,6 +21,10 @@ class BaseScreenTests(ScreenAssertions, TestCase):
         self.assertEqual(len(base.PURPOSE), 3)
         positions = [text.index(line) for line in base.PURPOSE]
         self.assertEqual(positions, sorted(positions))
+        self.assertIn("  NAMIB COCKPIT · Nuit de l'Info 2026", text)  # app name, plain text
+        self.assertLess(text.index("NAMIB COCKPIT"), positions[0])
+        self.assertIn("NAMIB COCKPIT", strip_ansi(base.home(summaries(), color=True,
+                                                            base=LONG_BASE)))
         self.assertIn("2 alertes actives dont 1 danger", text)
         self.assertIn("dernier test 2/3 · 2 tests aujourd'hui", text)
         self.assertNotIn("(s)", text)

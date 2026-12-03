@@ -115,6 +115,29 @@ class TerminalRouteTests(TestCase):
         if pending:
             self.skipTest("module routes not merged yet: " + ", ".join(sorted(set(pending))))
 
+    def test_ascii_mode(self):
+        """?ascii: Windows-safe characters only (accents stay), same layout, colour kept."""
+        for method, path, data, _ in ROUTES:
+            if method != "GET":
+                continue
+            with self.subTest(path):
+                plain = self.request("GET", path + "?T")[0].content.decode("utf-8")
+                text = self.request("GET", path + "?ascii&T")[0].content.decode("utf-8")
+                bad = {ch for ch in text if ord(ch) > 127
+                       and not ((ch.isalpha() and ord(ch) <= 0xFF) or ch in "œŒ")}
+                self.assertEqual(bad, set(), path)
+                self.assertEqual(too_wide_lines(text), [], path)
+                self.assertEqual(len(text.split("\n")), len(plain.split("\n")), path)
+                self.assertNotIn("\x1b", text, path)
+                colored = self.request("GET", path + "?ascii")[0].content.decode("utf-8")
+                self.assertIn("\x1b[", colored, path)
+                self.assertEqual(too_wide_lines(colored), [], path)
+                self.assertNotIn("─", colored, path)
+        text = self.request("GET", "/?A&T")[0].content.decode("utf-8")
+        self.assertNotIn("│", text)
+        self.assertIn("Cette page : ", text)
+        self.assertNotIn("·", text)
+
     def test_bad_inputs_are_text_errors(self):
         cases = [
             ("POST", "/missions/22", {"fait": "x"}, 400),

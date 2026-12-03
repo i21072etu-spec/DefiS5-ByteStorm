@@ -113,3 +113,28 @@ class StandardTests(TestCase):
         text = r.fit80([r.paint("ab   ", "gray") + "  "])
         self.assertFalse(any(line.endswith(" ") for line in r.strip_ansi(text).split("\n")))
         self.assertTrue(text.endswith("\x1b[0m\n"))
+
+
+class AsciiTests(TestCase):
+    def test_box_and_symbols(self):
+        self.assertEqual(r.to_ascii("┌─┐│└┘├┤┬┴┼"), "+-+|+++++++")
+        self.assertEqual(r.to_ascii("█▓▒░▁▂▃▄▅▆▇"), "#==.____===")
+        self.assertEqual(r.to_ascii("✔✘●○▲▼•·≈…"), "vx*o^v*.~.")
+
+    def test_accents_stay_others_become_question_mark(self):
+        self.assertEqual(r.to_ascii("été à ç ù œ É"), "été à ç ù œ É")
+        self.assertEqual(r.to_ascii("a☀b"), "a?b")
+
+    def test_escape_codes_untouched(self):
+        text = r.paint("│ ok ✔", "green")
+        self.assertEqual(r.to_ascii(text), "\x1b[32m| ok v\x1b[0m")
+
+    def test_arrow_only_widens_when_it_fits(self):
+        self.assertEqual(r.to_ascii("a → b"), "a -> b")
+        self.assertEqual(r.to_ascii("x" * 79 + "→"), "x" * 79 + ">")
+        self.assertEqual(r.to_ascii("x" * 78 + "→\ny →"), "x" * 78 + "->\ny ->")
+
+    def test_screen_width_kept(self):
+        lines = r.box("TITRE ✔", ["a · b", "c…"], color=True)
+        out = r.to_ascii("\n".join(lines)).split("\n")
+        self.assertEqual([r.visible_len(x) for x in out], [r.visible_len(x) for x in lines])
