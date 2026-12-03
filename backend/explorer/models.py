@@ -1,17 +1,23 @@
 """Owner: Mohamed (docs/roles/ROLE-database.md, task 2).
 
-Exactly as in docs/CONTRACT.md section 2.
+SensorReading, Forecast, Waypoint, Alert, Task, PackItem, VigilanceQuestion,
+VigilanceTest: exactly as in docs/CONTRACT.md section 2.
 Only explorer/services/* may import this module.
+
+Every write records who did it in a `*source` field:
+"web", "terminal", "capteur" (simulated sensor) or "seed".
 """
 
 from django.db import models
 from django.utils import timezone
 
+SOURCE_LEN = 10
+
 
 class SensorReading(models.Model):
     KINDS = [
         ("temperature", "Température"),
-        ("humidite", "Humidité"),
+        ("humidite", "Hygrométrie"),
         ("vent", "Vent"),
         ("frequence_cardiaque", "Fréquence cardiaque"),
         ("hydratation", "Hydratation"),
@@ -22,13 +28,13 @@ class SensorReading(models.Model):
     value = models.FloatField()
     unit = models.CharField(max_length=10)
     recorded_at = models.DateTimeField(default=timezone.now, db_index=True)
-    source = models.CharField(max_length=10)
+    source = models.CharField(max_length=SOURCE_LEN)
 
     class Meta:
         ordering = ["-recorded_at"]
 
     def __str__(self):
-        return f"{self.kind}={self.value}{self.unit}"
+        return f"{self.kind} {self.value} {self.unit}"
 
 
 class Forecast(models.Model):
@@ -43,7 +49,7 @@ class Forecast(models.Model):
         ordering = ["day"]
 
     def __str__(self):
-        return f"{self.day} {self.t_min}-{self.t_max}°C"
+        return f"{self.day} {self.t_min}-{self.t_max} °C"
 
 
 class Waypoint(models.Model):
@@ -74,16 +80,16 @@ class Alert(models.Model):
     level = models.CharField(max_length=10, choices=LEVELS)
     kind = models.CharField(max_length=15, choices=KINDS)
     message = models.CharField(max_length=160)
-    source = models.CharField(max_length=10)
+    source = models.CharField(max_length=SOURCE_LEN)
     created_at = models.DateTimeField(auto_now_add=True)
     acknowledged_at = models.DateTimeField(null=True, blank=True)
-    ack_source = models.CharField(max_length=10, blank=True)
+    ack_source = models.CharField(max_length=SOURCE_LEN, blank=True)
 
     class Meta:
         ordering = ["-created_at"]
 
     def __str__(self):
-        return f"[{self.level}] {self.kind}: {self.message[:40]}"
+        return f"[{self.level}] {self.message[:40]}"
 
 
 class Task(models.Model):
@@ -101,7 +107,7 @@ class Task(models.Model):
     recurrence = models.CharField(max_length=10, choices=RECURRENCES, default="once")
     notes = models.TextField(blank=True)
     done_at = models.DateTimeField(null=True, blank=True)
-    done_source = models.CharField(max_length=10, blank=True)
+    done_source = models.CharField(max_length=SOURCE_LEN, blank=True)
 
     class Meta:
         ordering = ["scheduled_for", "category", "id"]
@@ -127,13 +133,13 @@ class PackItem(models.Model):
     charge_pct = models.PositiveSmallIntegerField(null=True, blank=True)
     min_charge_pct = models.PositiveSmallIntegerField(null=True, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
-    updated_source = models.CharField(max_length=10, blank=True)
+    updated_source = models.CharField(max_length=SOURCE_LEN, blank=True)
 
     class Meta:
         ordering = ["category", "name"]
 
     def __str__(self):
-        return self.slug
+        return self.name
 
 
 class VigilanceQuestion(models.Model):
@@ -148,7 +154,7 @@ class VigilanceQuestion(models.Model):
     correct_letter = models.CharField(max_length=1, choices=LETTERS)
 
     def __str__(self):
-        return f"{self.kind}: {self.text[:40]}"
+        return f"[{self.kind}] {self.text[:40]}"
 
 
 class VigilanceTest(models.Model):
@@ -159,11 +165,11 @@ class VigilanceTest(models.Model):
     score = models.PositiveSmallIntegerField()
     total = models.PositiveSmallIntegerField()
     level = models.CharField(max_length=10, choices=LEVELS)
-    source = models.CharField(max_length=10)
+    source = models.CharField(max_length=SOURCE_LEN)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         ordering = ["-created_at"]
 
     def __str__(self):
-        return f"{self.test_id} {self.score}/{self.total} {self.level}"
+        return f"{self.score}/{self.total} {self.level}"

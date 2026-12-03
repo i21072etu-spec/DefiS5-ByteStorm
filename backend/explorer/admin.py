@@ -1,8 +1,8 @@
-"""Owner: Mohamed (docs/roles/ROLE-database.md, task 2)."""
+"""Owner: Mohamed (docs/roles/ROLE-database.md, task 2). Register every model."""
 
 from django.contrib import admin
 
-from .models import (
+from explorer.models import (
     Alert,
     Forecast,
     PackItem,
@@ -44,7 +44,8 @@ class TaskAdmin(admin.ModelAdmin):
 
 @admin.register(PackItem)
 class PackItemAdmin(admin.ModelAdmin):
-    list_display = ("slug", "name", "category", "required", "present", "charge_pct", "min_charge_pct")
+    list_display = ("slug", "name", "category", "required", "present", "charge_pct",
+                    "min_charge_pct", "updated_source")
 
 
 @admin.register(VigilanceQuestion)
