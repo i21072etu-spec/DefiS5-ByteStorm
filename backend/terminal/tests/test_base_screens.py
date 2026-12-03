@@ -47,3 +47,21 @@ class BaseScreenTests(ScreenAssertions, TestCase):
         short = base.help(color=False, base="http://localhost:8000")
         self.assertIn('curl -d "fait=1" http://localhost:8000/missions/22\n', short)
         self.assertIn("ERREUR 404", base.error("x" * 300, 404, color=False, base=LONG_BASE))
+
+    def test_anim_frames(self):
+        frames = list(base.anim_frames(color=True))
+        self.assertLessEqual(sum(delay for _, delay in frames), 8.0)
+        self.assertGreater(len(frames), 5)
+        self.assertTrue(frames[0][0].startswith("\x1b[2J\x1b[H\x1b[?25l"))
+        for text, _ in frames:
+            self.assertTrue(text.startswith("\x1b[2J\x1b[H"))
+            self.assertScreenOk(text, color=True, static=False)
+        last = frames[-1][0]
+        self.assertIn("\x1b[?25h", last)
+        self.assertIn("Bonne mission", strip_ansi(last))
+        self.assertTrue(last.endswith("\n"))
+
+    def test_anim_without_color_is_one_static_screen(self):
+        frames = list(base.anim_frames(color=False))
+        self.assertEqual(len(frames), 1)
+        self.assertScreenOk(frames[0][0], color=False)

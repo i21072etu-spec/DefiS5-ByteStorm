@@ -3,8 +3,10 @@
 home, help, error, anim_frames. Pure Python: uses terminal.render / terminal.banner only.
 """
 
+import math
 from collections.abc import Iterator
 
+from terminal.banner import BANNER as BANNER_LINES
 from terminal.banner import banner
 from terminal.render import WIDTH, box, fit80, footer, paint, pad, status_badge, wrap
 
@@ -130,6 +132,70 @@ def error(message: str, status: int, *, color: bool, base: str) -> str:
     return fit80(lines)
 
 
+CLEAR = "\x1b[2J\x1b[H"
+HIDE_CURSOR = "\x1b[?25l"
+SHOW_CURSOR = "\x1b[?25h"
+SCENE_HEIGHT = 16
+SUN_STEPS = 11
+STARS = [(3, 5), (1, 17), (4, 29), (2, 46), (5, 58), (1, 66), (3, 74), (6, 12), (6, 70)]
+
+
+def _dune_height(x: int) -> int:
+    """Rows of sand at column x (deterministic rolling dunes)."""
+    return 3 + round(1.6 * math.sin(x / 7.0) + 1.1 * math.sin(x / 3.3 + 1.0) + 0.8 * math.sin(x / 13.0 + 2.0))
+
+
+DUNES = [_dune_height(x) for x in range(WIDTH)]
+
+
+def _scene(sun_row: float, step: int) -> list[str]:
+    """One frame of the sun rising over the dunes, as coloured lines."""
+    sky = ("blue", "magenta", "red", "yellow")[min(3, step * 4 // SUN_STEPS)]
+    lines = []
+    for row in range(SCENE_HEIGHT):
+        runs, current, buf = [], None, ""
+        for x in range(WIDTH):
+            dx, dy = (x - WIDTH // 2) / 2.0, row - sun_row
+            if row >= SCENE_HEIGHT - DUNES[x]:
+                cell = ("▓" if row == SCENE_HEIGHT - DUNES[x] else "█", ("yellow",))
+            elif dx * dx + dy * dy <= 6.5:
+                cell = ("█", ("yellow", "bold"))
+            elif dx * dx + dy * dy <= 11:
+                cell = ("▒", ("red",))
+            elif (row, x) in STARS and step < SUN_STEPS // 2:
+                cell = ("·", ("gray",))
+            elif row == SCENE_HEIGHT - DUNES[x] - 1 and step >= SUN_STEPS // 2:
+                cell = ("░", (sky,))
+            else:
+                cell = (" ", ())
+            if cell[1] != current and buf:
+                runs.append(paint(buf, *current) if current else buf)
+                buf = ""
+            current = cell[1]
+            buf += cell[0]
+        runs.append(paint(buf, *current) if current else buf)
+        lines.append("".join(runs).rstrip())
+    return lines
+
+
+def _final_screen(*, color: bool) -> str:
+    lines = [""] + banner(color=color) + [
+        "",
+        paint("  Le soleil se lève sur le Namib. Bonne mission, Stéphane.", "bold", "yellow", color=color),
+        paint("  Tapez curl -sL [adresse du site] pour ouvrir le cockpit.", "gray", color=color),
+    ]
+    return fit80(lines)
+
+
 def anim_frames(*, color: bool) -> Iterator[tuple[str, float]]:
-    # TODO(Person C, flair): <= 8 s total, last frame is a clean static screen.
-    yield ("NAMIB COCKPIT\n", 0.0)
+    """Sun rising over the dunes, then the banner. Total sleep ~4.5 s (cap: 8 s)."""
+    if not color:
+        yield _final_screen(color=False), 0.0
+        return
+    for step in range(SUN_STEPS):
+        sun_row = SCENE_HEIGHT + 2 - step * (SCENE_HEIGHT - 3) / (SUN_STEPS - 1)
+        prefix = CLEAR + (HIDE_CURSOR if step == 0 else "")
+        yield prefix + fit80(_scene(sun_row, step)), 0.3
+    for shown in range(1, len(BANNER_LINES) + 1):
+        yield CLEAR + fit80([""] + banner(color=True)[:shown]), 0.25
+    yield CLEAR + SHOW_CURSOR + _final_screen(color=True), 0.0
