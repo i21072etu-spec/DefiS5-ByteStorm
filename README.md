@@ -5,7 +5,7 @@ desert (national subject "Sujet 2 Explorateur"), built with Django REST, React
 and PostgreSQL. It has three modules: **Cockpit**, **Missions** and **Vigilance**.
 
 The app also serves a terminal version for the challenge **"curl-moi ça"**.
-`curl -sL https://<our-site>` returns the app as 80-column text, while a browser
+`curl -sL https://bytestorm.nuit2026.com` returns the app as 80-column text, while a browser
 on the same URL gets the React site.
 
 ## Start here (everyone)
@@ -70,7 +70,7 @@ Django serves `/api/`, the terminal screens and the React build on one domain
 ## Jury demo
 
 ```bash
-SITE=https://<our-site>                          # filled in at milestone M1b
+SITE=https://bytestorm.nuit2026.com   # always https: an http:// POST is redirected and turns into a GET
 curl -sL $SITE                                   # home
 curl -sL $SITE/cockpit                           # dashboard
 curl -sL $SITE/missions                          # tasks of the day

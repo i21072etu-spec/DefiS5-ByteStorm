@@ -1,7 +1,9 @@
 # UI polish: progress
 
-**Last step done:** 6 + SECRET_KEY fix (batch 2 done)
-**Next step:** 7 (batch 3: home screen, temperature status apart from alert count)
+**Last step done:** deploy (live at https://bytestorm.nuit2026.com: 10 routes 200 in under 0.7 s,
+0 lines over 80, `text/plain` for curl, React for browsers, `/anim` 5.3 s, POST write OK, re-seeded)
+**Next step:** master plan batch 4 (terminal standard: `header`, `plural`, `verdict`, trailing spaces)
+**Production:** https://bytestorm.nuit2026.com (VPS port 8005 only, see `DEPLOY.md`)
 
 ## Baseline
 
@@ -15,7 +17,8 @@
 | Batch | Steps | Scope | Status | Commit | Date |
 |---|---|---|---|---|---|
 | 1 | 1-3 | Branch, test baseline, re-seed | done | e1b5490 | 2026-12-03 |
-| 2 | 4-6 + fix | Width check, "before" captures, home 3 purpose lines; require `SECRET_KEY` in compose | done | | 2026-12-03 |
+| 2 | 4-6 + fix | Width check, "before" captures, home 3 purpose lines; require `SECRET_KEY` in compose | done | 386a970 | 2026-12-03 |
+| 3' | deploy | VPS, port 8005, https://bytestorm.nuit2026.com (see `DEPLOY.md`) | done | 8729465, 49cb702 | 2026-12-03 |
 | 3 | 7-9 | Home: temperature vs alerts, "à faire maintenant"; cockpit gauges | todo | | |
 | 4 | 10-12 | Cockpit: danger box first; itinerary map check, next waypoint distance | todo | | |
 | 5 | 13-15 | Alerts ack commands; sensors help; missions list | todo | | |

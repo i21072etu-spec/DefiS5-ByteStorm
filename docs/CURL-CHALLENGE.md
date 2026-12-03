@@ -6,7 +6,7 @@ helping one of us. Source: https://www.nuitdelinfo.com/defis/01a22bfb-7700-71ba-
 ## The one command the jury types
 
 ```bash
-curl -sL --max-time 10 https://<our-site>
+curl -sL --max-time 10 https://bytestorm.nuit2026.com
 ```
 
 - A **browser** on the same URL must still get our normal React site.
@@ -74,7 +74,7 @@ Every response sets `Vary: User-Agent, Accept`.
 ## Final jury checklist (run from a phone hotspot, not the school network)
 
 ```bash
-SITE=https://<our-site>
+SITE=https://bytestorm.nuit2026.com
 curl -sL --max-time 10 $SITE                                  # home, pass/fail
 curl -sL --max-time 10 $SITE/cockpit                          # dashboard
 curl -sL --max-time 10 $SITE/cockpit/alertes                  # alerts
