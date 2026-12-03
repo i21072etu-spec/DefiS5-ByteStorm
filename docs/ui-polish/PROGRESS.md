@@ -1,8 +1,7 @@
 # UI polish: progress
 
-**Last step done:** deploy (live at https://bytestorm.nuit2026.com: 10 routes 200 in under 0.7 s,
-0 lines over 80, `text/plain` for curl, React for browsers, `/anim` 5.3 s, POST write OK, re-seeded)
-**Next step:** master plan batch 4 (terminal standard: `header`, `plural`, `verdict`, trailing spaces)
+**Last step done:** batches 4-12 done and live (terminal e28a409, web ba415a5); jury checklist passed on production, re-seeded
+**Next step:** batch 13 freeze: merge to main, final re-seed at 06:30, no changes after 06:00
 **Production:** https://bytestorm.nuit2026.com (VPS port 8005 only, see `DEPLOY.md`)
 
 ## Baseline
@@ -62,3 +61,20 @@
 - Run `seed_namib` on production after 06:30 (it wipes terminal actions).
 - Put HTML (`<word>`), emoji or lines over 80 columns in terminal text.
 - Commit without asking.
+
+## Master plan status (2026-12-03, 23:25)
+
+| Batch | Scope | Status | Commit |
+|---|---|---|---|
+| 3 | Deploy on VPS port 8005 | done | 8729465, 49cb702, f95d60b |
+| 4-8 | Terminal standard and all screens (80 tests) | done, live | e28a409 |
+| 9-12 | Web design system, components, all pages, manifest | done, live | ba415a5 |
+| 13 | Freeze | checklist passed; merge to main and 06:30 re-seed pending | |
+
+Live checks (production, through Cloudflare): 11 GET screens and 5 POST screens at most 80
+characters; every response under 0.6 s; `/anim` 5.1 s; `text/plain; charset=utf-8` for curl,
+React for browsers; `curl -d "fait=1" .../missions/22` shows on `/missions` with the
+"via terminal" badge; production re-seeded afterwards.
+
+Known limits: POST result screens start with the verdict block (no header); humidity gauge has
+no threshold; `/aide` example uses task 22; the Missions date picker follows the browser locale.
