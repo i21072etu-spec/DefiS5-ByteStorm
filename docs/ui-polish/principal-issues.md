@@ -16,6 +16,7 @@ Ordered by impact on the jury.
 | 8 | **`/robots.txt` and `/manifest.webmanifest` return `index.html`** (SPA fallback). No installable manifest, but the subject asks "multi-plateforme". | Add `public/manifest.webmanifest`, `robots.txt`, `<link rel="manifest">` | 15 min |
 | 9 | **Google Fonts from the network** (Inter, Space Grotesk, Noto Kufi Arabic): needs connectivity, against the satellite/offline story. | Self-host the fonts or use system fonts | 15 min |
 | 10 | **Language follows the browser** (English when the browser is not French). | Default `fr`, keep the switch visible | 5 min |
+| 10b | **Favicon**: check it is not the default Vite logo (DefiS5 now uses a sun over dunes, `frontend/public/favicon.svg`, free to reuse). | Replace `public/favicon.svg`, add `apple-touch-icon.png` | 5 min |
 | 11 | **Untracked `backend/venv/` and `deploy.sh`** in the server checkout. | Add `venv/` to `.gitignore`, commit `deploy.sh` | 2 min |
 | 12 | ~~Nginx site on plain HTTP only~~: fixed meanwhile, the site now also listens on 443 with its own Let's Encrypt certificate. Port 80 still serves the app instead of redirecting to HTTPS. | Optional: redirect 80 to 443 with `return 308` (keeps POST) | 5 min |
 
