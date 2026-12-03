@@ -103,4 +103,4 @@ class MissionsScreenTests(ScreenAssertions, TestCase):
     def test_post_screens_start_with_verdict(self):
         for screen, name in ((scr.task_done, "complete_task"), (scr.pack_updated, "update_pack_item")):
             text = screen(load_fixture("missions", name), color=False, base=SHORT_BASE)
-            self.assertTrue(text.startswith("█"), name)
+            self.assertPostHeader(text, name)

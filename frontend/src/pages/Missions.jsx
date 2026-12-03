@@ -9,6 +9,7 @@ import Command from '../app/Command.jsx'
 import PageHeader from '../app/ui/PageHeader.jsx'
 import ViaTerminal from '../app/ui/ViaTerminal.jsx'
 import LiveGate from '../app/ui/LiveGate.jsx'
+import DayStepper, { dayLabel, windhoekToday } from '../app/ui/DayStepper.jsx'
 import { ddmm, ddmmyyyy, hhmm, origin } from '../app/ui/format.js'
 
 const CATEGORY_LABEL = { sante: 'Santé', maintenance: 'Maintenance', securite: 'Sécurité', camp: 'Camp' }
@@ -62,17 +63,23 @@ function TaskRow({ task, onToggle, busy }) {
 }
 
 function TaskList() {
+  // '' = no day param, the API's default list (today).
   const [day, setDay] = useState('')
+  const [apiToday, setApiToday] = useState(null)
   const poll = usePolling(day ? `/api/missions/?day=${day}` : '/api/missions/', 5000)
   const { toggle, busy, error: actionError } = useToggle(poll.reload)
   const d = poll.data
-  const shownDay = day || d?.day || ''
+  // Remember the day the API calls "today" (default list); fall back to Windhoek.
+  if (!day && d?.day && d.day !== apiToday) setApiToday(d.day)
+  const today = apiToday || windhoekToday()
+  const shownDay = day || d?.day || today
+  const pickDay = (next) => setDay(next === today ? '' : next)
   const firstTodo = d?.tasks.find((t) => !t.done)
   return (
     <>
       <PageHeader
         kicker="Missions"
-        title={shownDay ? `Missions du ${ddmm(shownDay)}` : 'Missions du jour'}
+        title={`Missions du ${dayLabel(shownDay)}`}
         summary={d ? `${d.done}/${d.total} faites · touchez la case pour valider` : 'Tâches de santé, maintenance et sécurité'}
         updatedAt={poll.updatedAt}
         error={poll.error}
@@ -81,11 +88,7 @@ function TaskList() {
         aria-valuemin={0} aria-valuemax={d?.total || 0} aria-valuenow={d?.done || 0}>
         <div style={{ width: d?.total ? `${(d.done / d.total) * 100}%` : 0 }} />
       </div>
-      <label className="field-label" lang="fr">
-        Jour affiché
-        <input className="field num" type="date" lang="fr" value={shownDay}
-          onChange={(e) => setDay(e.target.value)} />
-      </label>
+      <DayStepper day={shownDay} today={today} onChange={pickDay} />
       {actionError && <p className="tone-text-danger" role="alert">▲ {actionError}</p>}
       <LiveGate poll={poll} heights={[60, 60, 60, 60, 60]}>
         {(data) => {

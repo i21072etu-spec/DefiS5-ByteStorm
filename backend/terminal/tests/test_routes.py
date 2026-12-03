@@ -16,6 +16,8 @@ from django.core.management import call_command
 from django.test import TestCase
 
 from terminal import render
+from terminal.tests.helpers import HTML_RE as HELPERS_HTML_RE
+from terminal.tests.helpers import too_wide_lines
 
 ANSI_RE = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
 HTML_RE = re.compile(r"<[A-Za-z!/]")
@@ -111,6 +113,27 @@ class TerminalRouteTests(TestCase):
                     self.assertEqual(response.status_code, expected, label)
         if pending:
             self.skipTest("module routes not merged yet: " + ", ".join(sorted(set(pending))))
+
+    def test_bad_inputs_are_text_errors(self):
+        cases = [
+            ("POST", "/missions/22", {"fait": "x"}, 400),
+            ("GET", "/missions/9999", None, 404),
+            ("POST", "/sortie", {"item": "inconnu", "present": "1"}, 404),
+            ("POST", "/sortie", {"item": "telephone", "charge": "150"}, 400),
+            ("POST", "/cockpit/capteurs", {"temperature": "abc"}, 400),
+            ("POST", "/cockpit/alertes/9999", {"ack": "1"}, 404),
+            ("POST", "/vigilance", {"reponses": "z"}, 400),
+        ]
+        for method, path, data, expected in cases:
+            label = f"{method} {path} {data}"
+            with self.subTest(label):
+                response, _ = self.request(method, path, data)
+                self.assertEqual(response.status_code, expected, label)
+                self.assertTrue(response["Content-Type"].startswith("text/plain"), label)
+                text = response.content.decode("utf-8")
+                self.assertEqual(too_wide_lines(text), [], f"{label}: lines wider than 80")
+                self.assertIsNone(HELPERS_HTML_RE.search(text), f"{label}: looks like HTML")
+                self.assertIn("ERREUR", text, label)
 
     def test_trailing_slash(self):
         for path in ("/aide/", "/nimporte/"):

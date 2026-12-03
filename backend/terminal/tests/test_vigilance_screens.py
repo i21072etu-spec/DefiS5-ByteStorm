@@ -54,6 +54,6 @@ class VigilanceScreenTests(ScreenAssertions, TestCase):
         self.assertNotIn("\x1b[35", scr.hq(load_fixture("vigilance", "hq_report"), color=True,
                                             base="http://x.io"))
         r = scr.test_result(load_fixture("vigilance", "submit_test"), color=False, base="http://x.io")
-        self.assertTrue(r.startswith("█"))
+        self.assertPostHeader(r, "submit_test")
         t = scr.test(load_fixture("vigilance", "get_test"), color=False, base="http://x.io")
         self.assertTrue(t.startswith("NAMIB · TEST DE VIGILANCE"))

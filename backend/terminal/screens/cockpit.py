@@ -241,7 +241,8 @@ def alerts(alerts: list[dict], *, color: bool, base: str) -> str:
 
 
 def alert_acknowledged(alert: dict, *, color: bool, base: str) -> str:
-    lines = verdict("✔  ALERTE ACQUITTÉE", "green", color=color)
+    lines = header("ALERTES", f"alerte n°{alert['id']}", color=color)
+    lines += verdict("✔  ALERTE ACQUITTÉE", "green", color=color)
     lines.append("")
     lines += ["  " + line for line in _alert_lines(alert, color, width=74)]
     lines.append(paint(f"  ✔ Acquittée à {_time(alert['acknowledged_at'])}", "green", color=color)
@@ -284,12 +285,13 @@ def sensors_help(*, color: bool, base: str) -> str:
 
 def reading_result(res: dict, *, color: bool, base: str) -> str:
     r, new = res["reading"], res["new_alerts"]
+    lines = header("CAPTEURS", r["label"], color=color)
     if new:
         danger = any(a["level"] == "danger" for a in new)
-        lines = verdict(f"▲  {plural(len(new), 'ALERTE DÉCLENCHÉE', 'ALERTES DÉCLENCHÉES')}",
+        lines += verdict(f"▲  {plural(len(new), 'ALERTE DÉCLENCHÉE', 'ALERTES DÉCLENCHÉES')}",
                         "red" if danger else "yellow", color=color)
     else:
-        lines = verdict("✔  MESURE ENREGISTRÉE",
+        lines += verdict("✔  MESURE ENREGISTRÉE",
                         "green" if r["status"] == "ok" else "yellow", color=color)
     lines.append("")
     lines.append(paint(f"  Mesure reçue à {_time(r['recorded_at'])}", "gray", color=color))

@@ -35,6 +35,12 @@ def too_wide_lines(text, width=80):
 
 
 class ScreenAssertions:
+    def assertPostHeader(self, text, label=""):
+        """POST result: shared page header first, then the verdict block within 3 lines."""
+        lines = ANSI_RE.sub("", text).split("\n")
+        self.assertTrue(lines[0].startswith("NAMIB ·"), label)
+        self.assertTrue(any(line.startswith("█") for line in lines[1:4]), label)
+
     def assertScreenOk(self, text, *, color, static=True):
         self.assertIsInstance(text, str)
         self.assertTrue(text.endswith("\n"), "screen must end with a newline")

@@ -1,7 +1,7 @@
 # UI polish: progress
 
-**Last step done:** batches 4-12 done and live (terminal e28a409, web ba415a5); jury checklist passed on production, re-seeded
-**Next step:** batch 13 freeze: merge to main, final re-seed at 06:30, no changes after 06:00
+**Last step done:** batches 14-16 (POST headers, bad-input test, SECRET_KEY guard, date stepper, web review, next-action parity, README, jury-check.sh)
+**Next step:** commit, push, deploy; then batch 17 freeze (05:25 checks, 06:30 last re-seed)
 **Production:** https://bytestorm.nuit2026.com (VPS port 8005 only, see `DEPLOY.md`)
 
 ## Baseline
@@ -78,3 +78,27 @@ React for browsers; `curl -d "fait=1" .../missions/22` shows on `/missions` with
 
 Known limits: POST result screens start with the verdict block (no header); humidity gauge has
 no threshold; `/aide` example uses task 22; the Missions date picker follows the browser locale.
+
+## Batches 14-16 (2026-12-03, about 23:55)
+
+- 14: every POST result screen starts with `NAMIB ·` header then verdict; `test_bad_inputs_are_text_errors`
+  (7 cases: 400/404 as text, 80 cols, `ERREUR`); `settings.py` refuses `DEBUG=0` without `SECRET_KEY`
+  (except `test`, `collectstatic`, `check`). 81 tests.
+- 15: web review at 360, 375, 1280 px, day and night: every route, no horizontal scroll, no console
+  error. Nits kept: curl URL wraps at `nuit2026.`, Fatigue badge tight at 360 px. Missions date
+  stepper `◀ jeu. 03/12/2026 ▶` + "Aujourd'hui" replaces the native date input.
+- 16: local Docker rebuilt and re-seeded; `jury-check.sh` ALL PASS on :8080; README production and
+  jury demo rewritten.
+
+Next action parity (local Docker, terminal home vs web home, same text at every stage):
+
+| Stage | Action | Both faces show |
+|---|---|---|
+| 0 | seed | Acquitter l'alerte danger |
+| 1 | ack alert 12 (danger) | Refaire le test de vigilance |
+| 2 | ack alert 11 | Refaire le test de vigilance |
+| 3 | vigilance 3/3 | Compléter le paquetage |
+| 4 | trousse present, telephone 95 % | Valider les tâches (5 restantes) |
+| 5 | all tasks done | Rien d'urgent |
+| 6 | temperature 52, its alert acked | Se mettre à l'ombre et boire 50 cl |
+| 7 | temperature 30 | Rien d'urgent |

@@ -63,19 +63,35 @@ docs/                 brief, challenge, contract, roles, fixtures
 
 ## Production
 
-One Docker image (`Dockerfile`) builds React and runs Django with gunicorn.
-Django serves `/api/`, the terminal screens and the React build on one domain
-(Railway). No Cloudflare or bot protection in front of it, because it blocks curl.
+Live at **https://bytestorm.nuit2026.com** (shared team VPS, gunicorn on port 8005 only,
+Nginx + Cloudflare in front, curl not blocked, HTML never cached). Django serves `/api/`,
+the terminal screens and the React build on one domain. Setup, redeploy and rules:
+`docs/ui-polish/DEPLOY.md`. One-command check: `bash docs/ui-polish/jury-check.sh`.
 
 ## Jury demo
 
+Always `https://`: an `http://` POST is redirected and curl turns it into a GET.
+
 ```bash
-SITE=https://bytestorm.nuit2026.com   # always https: an http:// POST is redirected and turns into a GET
-curl -sL $SITE                                   # home
-curl -sL $SITE/cockpit                           # dashboard
-curl -sL $SITE/missions                          # tasks of the day
-curl -sL -d "fait=1" $SITE/missions/22           # then open $SITE/missions in a browser
-curl -sL $SITE/sortie                            # is the pack ready?
-curl -sL -d "reponses=b,a,a" $SITE/vigilance     # vigilance test, report to HQ
-curl -sL $SITE/qg                                # Star Command
+SITE=https://bytestorm.nuit2026.com
+curl -sL $SITE                                         # home: purpose, status, next action
+curl -sL $SITE/aide                                    # every page and action
+curl -sL $SITE/cockpit                                 # sensors, gauges, alerts, weather
+curl -sL $SITE/cockpit/alertes                         # alert log
+curl -sL $SITE/cockpit/itineraire                      # ASCII map, km per leg
+curl -sL -d "temperature=52" $SITE/cockpit/capteurs    # simulated sensor raises a heat alert
+curl -sL $SITE/missions                                # tasks of the day
+curl -sL -d "fait=1" $SITE/missions/22                 # MAIN ACTION, then open $SITE/missions
+curl -sL $SITE/sortie                                  # is the pack ready?
+curl -sL -d "item=trousse&present=1" $SITE/sortie      # fix the pack
+curl -sL $SITE/vigilance                               # 3-question vigilance test
+curl -sL -d "reponses=b,a,a" $SITE/vigilance           # result, alert, report to HQ
+curl -sL $SITE/qg                                      # Star Command
+curl -sN $SITE/anim                                    # sunrise over the dunes (5 s)
+curl -sL "$SITE/?T"                                    # same screen, no colours
 ```
+
+Then in a browser (refreshes every 5 s):
+1. `$SITE/missions`: task 22 done, with the "via terminal" badge.
+2. `$SITE/cockpit`: the new heat and vigilance alerts.
+3. `$SITE/qg`: the vigilance test just sent from the terminal.

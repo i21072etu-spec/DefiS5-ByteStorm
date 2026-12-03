@@ -65,7 +65,8 @@ def test(t: dict, *, color: bool, base: str) -> str:
 
 
 def test_result(res: dict, *, color: bool, base: str) -> str:
-    lines = _verdict(res["level"], color=color) + [""]
+    lines = header("VIGILANCE", f"score {res['score']}/{res['total']}", color=color)
+    lines += _verdict(res["level"], color=color) + [""]
     lines.append(paint(f"  Score : {res['score']}/{res['total']}", "bold", color=color))
     lines.append("")
     for d in res["details"]:

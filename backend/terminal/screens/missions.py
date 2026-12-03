@@ -148,10 +148,11 @@ def task_detail(task: dict, *, color: bool, base: str) -> str:
 
 def task_done(res: dict, *, color: bool, base: str) -> str:
     task, progress = res["task"], res["progress"]
+    lines = header("MISSIONS", f"tâche n°{task['id']}", color=color)
     if task["done"]:
-        lines = verdict("✔  TÂCHE VALIDÉE", "green", color=color)
+        lines += verdict("✔  TÂCHE VALIDÉE", "green", color=color)
     else:
-        lines = verdict("↺  TÂCHE ROUVERTE", "yellow", color=color)
+        lines += verdict("↺  TÂCHE ROUVERTE", "yellow", color=color)
     when = ""
     if task["done"]:
         when = paint(f"  ✔ {_time(task['done_at'])}", "green", color=color) + _via(task["done_source"], color)
@@ -273,7 +274,8 @@ def pack(status: dict, *, color: bool, base: str) -> str:
 
 def pack_updated(res: dict, *, color: bool, base: str) -> str:
     item = res["updated"]
-    lines = verdict("✔  OBJET MIS À JOUR", "green", color=color)
+    lines = header("PAQUETAGE DE SORTIE", item.get("slug") or item["name"], color=color)
+    lines += verdict("✔  OBJET MIS À JOUR", "green", color=color)
     lines.append("")
     lines.append(_pack_header(color))
     lines.append(_item_line(item, color))

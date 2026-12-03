@@ -92,11 +92,11 @@ class CockpitScreenTests(ScreenAssertions, TestCase):
         self.assertNotIn(f"{SHORT_BASE}/cockpit/alertes/9", text)
         acked = scr.alert_acknowledged(load_fixture("cockpit", "acknowledge_alert"), color=False,
                                        base=SHORT_BASE)
-        self.assertTrue(acked.startswith("█"))
+        self.assertPostHeader(acked, "acknowledge_alert")
         self.assertIn("ALERTE ACQUITTÉE", acked)
         push = scr.reading_result(load_fixture("cockpit", "push_reading"), color=False,
                                   base=SHORT_BASE)
-        self.assertTrue(push.startswith("█"))
+        self.assertPostHeader(push, "push_reading")
         help_text = scr.sensors_help(color=False, base=SHORT_BASE)
         for row in ("temperature", ">= 45", ">= 50", "<= 35", ">= 150", "<= 15"):
             self.assertIn(row, help_text)
