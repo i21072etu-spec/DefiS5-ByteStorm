@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { apiGet, apiPost } from '../app/api.js'
+import Command from '../app/Command.jsx'
 
 const KIND_LABEL = { attention: 'Attention', calcul: 'Calcul', logique: 'Logique' }
 const VERDICT = {
@@ -24,8 +25,8 @@ const s = {
 
 function Intro({ onStart, busy, error }) {
   return (
-    <div className="card">
-      <p style={{ marginTop: 0 }}>
+    <div>
+      <p>
         Trois questions rapides (attention, calcul, logique) pour vérifier que l'explorateur
         reste lucide malgré la chaleur et la fatigue. Le résultat est envoyé au QG.
       </p>
@@ -34,9 +35,7 @@ function Intro({ onStart, busy, error }) {
       <button type="button" className="big-button" onClick={onStart} disabled={busy}>
         {busy ? 'Chargement…' : 'Commencer le test'}
       </button>
-      <p className="muted" style={{ marginBottom: 0 }}>
-        Dans votre terminal : <code style={{ color: 'var(--orange)' }}>curl -sL {window.location.origin}/vigilance</code>
-      </p>
+      <Command command={`curl -sL ${window.location.origin}/vigilance`} />
     </div>
   )
 }
@@ -44,14 +43,9 @@ function Intro({ onStart, busy, error }) {
 function Question({ test, index, onAnswer }) {
   const q = test.questions[index]
   return (
-    <div className="card">
-      <div style={s.dots} aria-hidden="true">
-        {test.questions.map((_, i) => (
-          <span key={i} style={s.dot(i < index ? 'done' : i === index ? 'now' : 'todo')} />
-        ))}
-      </div>
-      <div className="muted">Question {q.n}/{test.total} · {KIND_LABEL[q.kind] || q.kind}</div>
-      <h2 style={{ margin: '0.4rem 0 0', lineHeight: 1.3 }}>{q.text}</h2>
+    <div>
+      <p className="kicker">Question {q.n}/{test.total} · {KIND_LABEL[q.kind] || q.kind}</p>
+      <h2 style={{ margin: '0.2rem 0 0', fontSize: '1.4rem', letterSpacing: 0, textTransform: 'none', color: 'var(--text)' }}>{q.text}</h2>
       <div style={s.choices}>
         {q.choices.map((c) => (
           <button key={c.letter} type="button" className="big-button" style={s.choice} onClick={() => onAnswer(c.letter)}>
@@ -64,39 +58,33 @@ function Question({ test, index, onAnswer }) {
 }
 
 function Result({ result, times, onRestart }) {
-  const [cls, label] = VERDICT[result.level] || VERDICT.danger
+  const [, label] = VERDICT[result.level] || VERDICT.danger
   const avg = times.length ? times.reduce((a, b) => a + b, 0) / times.length : 0
   return (
     <div>
-      <div className={cls} style={result.level === 'fatigue' ? { background: 'var(--warn)' } : undefined}>
-        {label}
-      </div>
-      <div className="card" style={{ marginTop: '1rem' }}>
-        <h2 style={{ marginTop: 0 }}>Score : {result.score}/{result.total}</h2>
-        <ul style={{ listStyle: 'none', padding: 0 }}>
-          {result.details.map((d, i) => (
-            <li key={d.n} style={{ padding: '0.3rem 0' }}>
-              <strong style={{ color: d.ok ? 'var(--ok)' : 'var(--danger)' }}>{d.ok ? '✔' : '✘'}</strong>{' '}
-              Question {d.n} : {d.given}
-              {!d.ok && <span className="muted"> (bonne réponse : {d.correct})</span>}
-              {times[i] != null && <span className="muted"> · {(times[i] / 1000).toFixed(1)} s</span>}
-            </li>
-          ))}
-        </ul>
-        <p className="muted">Temps de réaction moyen : {(avg / 1000).toFixed(1)} s</p>
-        {result.sent_to_hq && <p style={{ color: 'var(--ok)' }}>● Rapport transmis au QG (Star Command).</p>}
-        {result.alert && (
-          <p style={{ color: result.alert.level === 'danger' ? 'var(--danger)' : 'var(--warn)', fontWeight: 'bold' }}>
-            ▲ Alerte envoyée au cockpit : {result.alert.message}
-          </p>
-        )}
-        <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-          <Link to="/qg" className="big-button" style={{ textDecoration: 'none' }}>Voir le rapport du QG</Link>
-          <button type="button" className="big-button" style={{ background: 'var(--line)', color: 'var(--text)' }} onClick={onRestart}>
-            Refaire le test
-          </button>
-        </div>
-      </div>
+      <h2 className={result.level === 'ok' ? undefined : 'hot'} style={{ fontSize: '1.6rem', letterSpacing: 0, textTransform: 'none', color: result.level === 'ok' ? 'var(--text)' : undefined }}>
+        {result.score}/{result.total} · {label}
+      </h2>
+      <ul className="log">
+        {result.details.map((d, i) => (
+          <li key={d.n}>
+            <span className={d.ok ? undefined : 'hot'}>
+              {d.ok ? '[x]' : '[ ]'} Question {d.n} : {d.given}
+              {!d.ok && ` (bonne réponse : ${d.correct})`}
+              {times[i] != null && ` · ${(times[i] / 1000).toFixed(1)} s`}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className="muted">Temps de réaction moyen : {(avg / 1000).toFixed(1)} s</p>
+      {result.sent_to_hq && <p>Rapport transmis au QG.</p>}
+      {result.alert && (
+        <p className="hot">Alerte envoyée au cockpit : {result.alert.message}</p>
+      )}
+      <p>
+        <Link to="/qg" className="big-button" style={{ textDecoration: 'none' }}>Voir le rapport du QG</Link>
+      </p>
+      <button type="button" className="big-button" onClick={onRestart}>Refaire le test</button>
     </div>
   )
 }

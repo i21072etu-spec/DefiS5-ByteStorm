@@ -1,4 +1,5 @@
-// Owner: Person C (docs/roles/ROLE-front-flair.md, task 2): nav + status strip + theme.
+// Owner: Person C (docs/roles/ROLE-front-flair.md, task 2): nav + status line + theme.
+import { useEffect } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { usePolling } from './usePolling.js'
 
@@ -12,65 +13,68 @@ const LINKS = [
 ]
 
 const LEVEL = {
-  ok: ['ok', 'OK'],
-  warning: ['warn', 'Attention'],
-  fatigue: ['warn', 'Fatigue'],
-  danger: ['danger', 'Danger'],
-  inconnu: ['muted', 'Inconnu'],
+  ok: 'OK',
+  warning: 'Attention',
+  fatigue: 'Fatigue',
+  danger: 'Danger',
+  inconnu: 'Inconnu',
 }
 
-function Pill({ to, status, children }) {
-  const [tone] = LEVEL[status] || LEVEL.inconnu
-  return (
-    <NavLink to={to} className={`pill pill-${tone}`}>
-      {children}
-    </NavLink>
-  )
+function namibPhase(date = new Date()) {
+  const hour = Number(new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Africa/Windhoek',
+    hour: 'numeric',
+    hourCycle: 'h23',
+  }).format(date))
+  return hour >= 6 && hour < 19 ? 'day' : 'night'
 }
 
-function StatusStrip() {
+function StatusLine() {
   const { data } = usePolling('/api/summary/', 10000)
-  if (!data) return <div className="strip" aria-hidden="true" />
+  if (!data) return <p className="strip" aria-hidden="true" />
   const { cockpit: c, missions: m, vigilance: v } = data
-  const tasksDone = m.tasks_total > 0 && m.tasks_done === m.tasks_total
+  const temp = c.temperature == null ? '--' : `${c.temperature.toFixed(1)} °C`
   return (
-    <div className="strip" aria-label="État général">
-      <Pill to="/cockpit" status={c.status}>
-        {c.temperature == null ? '--' : `${c.temperature.toFixed(1)} °C`}
-      </Pill>
-      <Pill to="/cockpit/alertes" status={c.danger_alerts ? 'danger' : c.active_alerts ? 'warning' : 'ok'}>
-        {c.active_alerts} alerte{c.active_alerts > 1 ? 's' : ''}
-      </Pill>
-      <Pill to="/missions" status={tasksDone ? 'ok' : 'warning'}>
-        Tâches {m.tasks_done}/{m.tasks_total}
-      </Pill>
-      <Pill to="/sortie" status={m.pack_ready ? 'ok' : 'danger'}>
-        {m.pack_ready ? 'Paquetage prêt' : 'Paquetage incomplet'}
-      </Pill>
-      <Pill to="/vigilance" status={v.status}>
-        Vigilance : {(LEVEL[v.status] || LEVEL.inconnu)[1]}
-      </Pill>
-    </div>
+    <p className="strip">
+      <NavLink to="/cockpit" className={c.status === 'danger' ? 'hot' : undefined}>{temp}</NavLink>
+      {' · '}
+      <span className={c.status === 'danger' ? 'hot' : undefined}>{LEVEL[c.status] || LEVEL.inconnu}</span>
+      {' · tâches '}
+      <NavLink to="/missions">{m.tasks_done}/{m.tasks_total}</NavLink>
+      {' · '}
+      <NavLink to="/sortie" className={m.pack_ready ? undefined : 'hot'}>
+        {m.pack_ready ? 'paquetage prêt' : 'paquetage incomplet'}
+      </NavLink>
+      {' · vigilance '}
+      <NavLink to="/vigilance">{LEVEL[v.status] || LEVEL.inconnu}</NavLink>
+    </p>
   )
 }
 
 export default function Layout() {
+  useEffect(() => {
+    const apply = () => { document.documentElement.dataset.phase = namibPhase() }
+    apply()
+    const id = setInterval(apply, 60_000)
+    return () => clearInterval(id)
+  }, [])
+
   return (
     <div className="layout">
       <header>
         <nav className="nav">
-          <strong className="brand">NAMIB COCKPIT</strong>
+          <strong className="brand">NAMIB</strong>
           {LINKS.map(([to, label]) => (
             <NavLink key={to} to={to} end={to === '/'}>{label}</NavLink>
           ))}
         </nav>
-        <StatusStrip />
+        <StatusLine />
       </header>
       <main>
         <Outlet />
       </main>
       <footer className="site-footer">
-        Version terminal : <code>curl -sL {window.location.origin}</code> · Nuit de l'Info 2026
+        curl -sL {window.location.origin}
       </footer>
     </div>
   )
