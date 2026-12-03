@@ -103,6 +103,7 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 # Serves the Vite build (/assets/*, favicon). Never set WHITENOISE_INDEX_FILE:
 # "/" must stay a Django view so curl gets text.
 WHITENOISE_ROOT = FRONTEND_DIST if FRONTEND_DIST.exists() else None
+WHITENOISE_MIMETYPES = {".webmanifest": "application/manifest+json"}
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [],
