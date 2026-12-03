@@ -1,0 +1,34 @@
+TEST DE VIGILANCE
+Trois questions rapides. Le QG est prévenu si la vigilance baisse.
+
+┌─ Question 1/3 · Attention ───────────────────────────────────────────────────┐
+│ Quelle suite est identique à 7-3-9-1 ?                                       │
+│                                                                              │
+│ a) 7-3-9-1                                                                   │
+│ b) 7-3-1-9                                                                   │
+│ c) 7-9-3-1                                                                   │
+└──────────────────────────────────────────────────────────────────────────────┘
+┌─ Question 2/3 · Calcul ──────────────────────────────────────────────────────┐
+│ Il vous reste 4,5 L d'eau et vous buvez 0,75 L par heure. Combien d'heures   │
+│ d'autonomie ?                                                                │
+│                                                                              │
+│ a) 5 h                                                                       │
+│ b) 6 h                                                                       │
+│ c) 7 h                                                                       │
+└──────────────────────────────────────────────────────────────────────────────┘
+┌─ Question 3/3 · Logique ─────────────────────────────────────────────────────┐
+│ Vous marchez vers le soleil couchant et le camp est dans votre dos. Où est   │
+│ le camp ?                                                                    │
+│                                                                              │
+│ a) À l'est                                                                   │
+│ b) Au nord                                                                   │
+│ c) À l'ouest                                                                 │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+Répondre (remplacez chaque ? par a, b ou c) :
+  curl -d "reponses=?,?,?&test=10-9-2" http://localhost:8080/vigilance
+  Ce test est valable 15 minutes.
+────────────────────────────────────────────────────────────────────────────────
+  curl -sL http://localhost:8080/qg                                Rapport au QG
+  curl -sL http://localhost:8080/cockpit                         Tableau de bord
+  curl -sL http://localhost:8080/                                        Accueil

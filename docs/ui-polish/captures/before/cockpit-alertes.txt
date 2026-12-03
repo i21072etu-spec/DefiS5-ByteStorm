@@ -1,0 +1,23 @@
+JOURNAL DES ALERTES                                              2 active(s) / 3
+
+  DANGER    22:22  n°12  serpent
+      CH2019 : serpent détecté à 40 m au nord-est du camp
+      ● ACTIVE  (signalée par : capteur)
+
+  ATTENTION 22:10  n°11  chaleur
+      Température au sol 47 °C : risque de coup de chaleur, buvez 50 cl
+      ● ACTIVE  (signalée par : capteur)
+
+  INFO      10:40  n°9  batterie
+      QrX16 : batterie à 64 %, recharge solaire en cours
+      ✔ acquittée le 03/12 à 10:45
+
+Acquitter une alerte :
+  curl -d "ack=1" http://localhost:8080/cockpit/alertes/12
+  curl -d "ack=1" http://localhost:8080/cockpit/alertes/11
+
+────────────────────────────────────────────────────────────────────────────────
+  curl -sL http://localhost:8080/cockpit                         Tableau de bord
+  curl -sL http://localhost:8080/cockpit/itineraire          Itinéraire et carte
+  curl -sL http://localhost:8080/cockpit/capteurs             Simuler un capteur
+  curl -sL http://localhost:8080/                                        Accueil

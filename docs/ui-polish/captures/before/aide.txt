@@ -1,0 +1,35 @@
+AIDE · NAMIB COCKPIT
+
+┌─ PAGES ──────────────────────────────────────────────────────────────────────┐
+│ curl -sL http://localhost:8080/cockpit                                       │
+│     Tableau de bord : capteurs, météo, alertes                               │
+│ curl -sL http://localhost:8080/cockpit/alertes              Alertes en cours │
+│ curl -sL http://localhost:8080/cockpit/itineraire        Itinéraire et carte │
+│ curl -sL http://localhost:8080/missions                       Tâches du jour │
+│ curl -sL http://localhost:8080/sortie                    Paquetage de sortie │
+│ curl -sL http://localhost:8080/vigilance                   Test de vigilance │
+│ curl -sL http://localhost:8080/qg                Rapport au QG, Star Command │
+│ curl -sL http://localhost:8080/aide                          Aide et actions │
+│ curl -sN http://localhost:8080/anim                          Animation (8 s) │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+ACTIONS (visibles aussi sur le site web)
+  Valider une tâche (fait=0 pour annuler)
+    curl -d "fait=1" http://localhost:8080/missions/22
+  Paquetage : present=1|0, charge=0..100
+    curl -d "item=trousse&present=1" http://localhost:8080/sortie
+  Répondre au test de vigilance
+    curl -d "reponses=b,a,c" http://localhost:8080/vigilance
+  Acquitter une alerte
+    curl -d "ack=1" http://localhost:8080/cockpit/alertes/[id]
+  Simuler une mesure de capteur
+    curl -d "temperature=52" http://localhost:8080/cockpit/capteurs
+
+┌─ ASTUCES ────────────────────────────────────────────────────────────────────┐
+│ · Ajoutez ?T à une adresse pour retirer les couleurs (ex. /missions?T).      │
+│ · Windows PowerShell : utilisez curl.exe au lieu de curl.                    │
+│ · Chaque page répond en moins de 10 secondes, en 80 colonnes.                │
+│ · Le même lien ouvert dans un navigateur affiche le site web.                │
+└──────────────────────────────────────────────────────────────────────────────┘
+────────────────────────────────────────────────────────────────────────────────
+  curl -sL http://localhost:8080/                                        Accueil

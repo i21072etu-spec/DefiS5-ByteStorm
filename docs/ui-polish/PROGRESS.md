@@ -1,21 +1,21 @@
 # UI polish: progress
 
-**Last step done:** 2 (backend tests: 59/59 pass)
-**Next step:** 3 (re-seed Docker DB, needs confirmation)
+**Last step done:** 6 + SECRET_KEY fix (batch 2 done)
+**Next step:** 7 (batch 3: home screen, temperature status apart from alert count)
 
 ## Baseline
 
 | Check | Result |
 |---|---|
 | Backend tests (`python manage.py test`) | 59 run, 59 pass, 0 fail (4.9 s) |
-| Demo data | pending (`seed_namib` on Docker :8080) |
+| Demo data | seeded on Docker :8080: 192 readings, 12 tasks, 8 pack items, 12 questions, 3 alerts; `/missions` 2/7, task 22 not done |
 
 ## Batches
 
 | Batch | Steps | Scope | Status | Commit | Date |
 |---|---|---|---|---|---|
-| 1 | 1-3 | Branch, test baseline, re-seed | in progress | | 2026-12-03 |
-| 2 | 4-6 | Width check, "before" captures, home 3 purpose lines | todo | | |
+| 1 | 1-3 | Branch, test baseline, re-seed | done | e1b5490 | 2026-12-03 |
+| 2 | 4-6 + fix | Width check, "before" captures, home 3 purpose lines; require `SECRET_KEY` in compose | done | | 2026-12-03 |
 | 3 | 7-9 | Home: temperature vs alerts, "à faire maintenant"; cockpit gauges | todo | | |
 | 4 | 10-12 | Cockpit: danger box first; itinerary map check, next waypoint distance | todo | | |
 | 5 | 13-15 | Alerts ack commands; sensors help; missions list | todo | | |
@@ -37,7 +37,21 @@
 
 - [x] 1. Branch `feat/ui-polish`, progress board, commit current UI work
 - [x] 2. Run the backend test suite, record the baseline
-- [ ] 3. Re-seed Docker DB to the story state
+- [x] 3. Re-seed Docker DB to the story state
+
+## Batch 2 steps
+
+- [x] 4. Width check: 9 GET routes on :8080, with `?T` and with colour stripped (POST screens: unit tests).
+      Result: 0 lines over 80 characters on all 9. Note: the `awk 'length($0) > 80'` loop in
+      `docs/CURL-CHALLENGE.md` counts bytes on macOS and falsely flags lines with `█ ─ é`;
+      count characters instead: `perl -CS -ne 'print if length($_)-1 > 80'`.
+- [x] 5. "Before" captures in `captures/before/` (`.txt` no colour, `.ans` colour, `anim.txt` no colour)
+- [x] 6. Home: exactly 3 purpose lines, between the subtitle and ÉTAT (checked on :8080).
+      `test_home_content` checks each line is present, not the count or order. Proposed
+      assertions sent to Person C (their file), not applied.
+- [x] Fix (security review of e1b5490): `docker-compose.yml` requires `SECRET_KEY`
+      (`docker compose config` fails without it); local `.env` has a random key; web restarted.
+      Pending: Person B to make `settings.py` refuse `DEBUG=0` without `SECRET_KEY`.
 
 ## Never do
 

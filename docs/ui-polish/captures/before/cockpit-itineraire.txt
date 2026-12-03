@@ -1,0 +1,33 @@
+ITINÉRAIRE  ·  désert du Namib                                        2/4 étapes
+
+  ┌──────────────────────────────────────────────────────────────────────┐ N
+  │~                                    ~               ~                │ ↑
+  │        ~          ~                         ~                        │
+  │                ~                     ~              ·▲1              │
+  │    ~                   ~                          ··    ~   ~        │
+  │                       ~        ~               ···                  ~│
+  │   ~                                    ~ ~   ··                      │
+  │        ~  ~                               ···  ~            ~        │
+  │                   ~       ~             ··             ~             │
+  │                           ~          ···     ~                 ~     │
+  │            ~                      ~··                           ~    │
+  │      ~                        ~ ···       ~                          │
+  │              ~                ··                 ~~                  │
+  │                ~  ·○3·······●2                            ~         ~│
+  │                ○4·           ~    ~                               ~  │
+  │ ~                                    ~               ~               │
+  └──────────────────────────────────────────────────────────────────────┘
+   ├────────┤ ≈ 14 km
+
+  ▲ camp   ● atteinte   ○ prochaine   · parcouru   · à parcourir   ~ dunes
+
+  1. Camp de base (Sesriem)              -24.486   15.801  atteinte
+  2. Dune 45                             -24.733   15.470  atteinte
+  3. Hélisurface de Sossusvlei           -24.728   15.342  à venir
+  4. Deadvlei                            -24.759   15.295  à venir
+
+────────────────────────────────────────────────────────────────────────────────
+  curl -sL http://localhost:8080/cockpit                         Tableau de bord
+  curl -sL http://localhost:8080/cockpit/alertes                         Alertes
+  curl -sL http://localhost:8080/cockpit/capteurs             Simuler un capteur
+  curl -sL http://localhost:8080/                                        Accueil

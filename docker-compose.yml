@@ -19,7 +19,7 @@ services:
     build: .
     environment:
       DATABASE_URL: postgres://bytestorm:bytestorm@db:5432/bytestorm
-      SECRET_KEY: ${SECRET_KEY:-local-docker-key-change-on-vps}
+      SECRET_KEY: ${SECRET_KEY:?SECRET_KEY must be set (see .env.example)}
       DEBUG: "0"
       ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
       CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS:-http://localhost:8080}

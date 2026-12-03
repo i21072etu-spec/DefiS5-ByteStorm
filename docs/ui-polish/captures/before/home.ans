@@ -1,0 +1,31 @@
+
+  [33m _   _    _    __  __ ___ ____     ____ ___   ____ _  ______ ___ _____[0m
+  [33m| \ | |  / \  |  \/  |_ _| __ )   / ___/ _ \ / ___| |/ /  _ \_ _|_   _|[0m
+  [33;1m|  \| | / _ \ | |\/| || ||  _ \  | |  | | | | |   | ' /| |_) | |  | |[0m
+  [31m| |\  |/ ___ \| |  | || || |_) | | |__| |_| | |___| . \|  __/| |  | |[0m
+  [31;1m|_| \_/_/   \_\_|  |_|___|____/   \____\___/ \____|_|\_\_|  |___| |_|[0m
+
+  [90mNuit de l'Info 2026 · Sujet national : l'explorateur en conditions extrêmes[0m
+
+[1m  Assistant numérique d'un explorateur seul 121 jours dans le désert du Namib.[0m
+[1m  Capteurs, météo, alertes, tâches, paquetage et test de vigilance.[0m
+[1m  Tout fonctionne aussi depuis un terminal, via une simple liaison texte.[0m
+
+[1;36m  ÉTAT[0m
+  [1mCOCKPIT   [0m [31;1m[DANGER][0m     47.2 °C · 2 alerte(s) active(s) dont 1 danger
+  [1mMISSIONS  [0m [33;1m[ATTENTION][0m  2/7 tâches · paquetage incomplet
+  [1mVIGILANCE [0m [33;1m[ATTENTION][0m  dernier test 2/3, 4 aujourd'hui
+
+[36m┌─ [0m[1mCOMMANDES[0m[36m ──────────────────────────────────────────────────────────────────┐[0m
+[36m│[0m [36mcurl -sL http://localhost:8080/cockpit[0m                                       [36m│[0m
+[36m│[0m     [90mTableau de bord : capteurs, météo, alertes[0m                               [36m│[0m
+[36m│[0m [36mcurl -sL http://localhost:8080/cockpit/alertes[0m  [90m            Alertes en cours[0m [36m│[0m
+[36m│[0m [36mcurl -sL http://localhost:8080/cockpit/itineraire[0m  [90m      Itinéraire et carte[0m [36m│[0m
+[36m│[0m [36mcurl -sL http://localhost:8080/missions[0m  [90m                     Tâches du jour[0m [36m│[0m
+[36m│[0m [36mcurl -sL http://localhost:8080/sortie[0m  [90m                  Paquetage de sortie[0m [36m│[0m
+[36m│[0m [36mcurl -sL http://localhost:8080/vigilance[0m  [90m                 Test de vigilance[0m [36m│[0m
+[36m│[0m [36mcurl -sL http://localhost:8080/qg[0m  [90m              Rapport au QG, Star Command[0m [36m│[0m
+[36m│[0m [36mcurl -sL http://localhost:8080/aide[0m  [90m                        Aide et actions[0m [36m│[0m
+[36m└──────────────────────────────────────────────────────────────────────────────┘[0m
+[90m────────────────────────────────────────────────────────────────────────────────[0m
+  [36mcurl -sL http://localhost:8080/aide[0m[90m                  Aide : toutes les actions[0m[0m

@@ -1,0 +1,37 @@
+COCKPIT NUMÉRIQUE  ·  liaison satellite texte                       relevé 22:40
+
+  État général : [DANGER]
+
+  Température              47.2 °C        Hygrométrie                  9 %
+  ████████████████░░░░  ATTENTION         ██░░░░░░░░░░░░░░░░░░  OK
+
+  Vent                     22 km/h        Fréquence cardiaque       96 bpm
+  ████░░░░░░░░░░░░░░░░  OK                ███████░░░░░░░░░░░░░  OK
+
+  Hydratation                 58 %        Batterie QrX16              64 %
+  ████████████░░░░░░░░  OK                █████████████░░░░░░░  OK
+
+┌─ ALERTES ACTIVES (2) ────────────────────────────────────────────────────────┐
+│ DANGER    22:22  n°12  serpent                                               │
+│     CH2019 : serpent détecté à 40 m au nord-est du camp                      │
+│ ATTENTION 22:10  n°11  chaleur                                               │
+│     Température au sol 47 °C : risque de coup de chaleur, buvez 50 cl        │
+│                                                                              │
+│ Acquitter : curl -d "ack=1" .../cockpit/alertes/12                           │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+  MÉTÉO
+  JOUR   MIN    MAX    VENT      HUM.  PRÉVISION
+  03/12  24°    49°    18 km/h   8 %   Ensoleillé, chaleur extrême
+  04/12  26°    51°    35 km/h   6 %   Canicule, vent de sable l'après-…
+  05/12  22°    44°    55 km/h   15 %  Risque d'orage sec en soirée
+
+  ITINÉRAIRE
+  ████████████░░░░░░░░░░░░  2/4 étapes atteintes
+  Prochaine étape : Hélisurface de Sossusvlei  (-24.728, 15.342)
+
+────────────────────────────────────────────────────────────────────────────────
+  curl -sL http://localhost:8080/cockpit/alertes                         Alertes
+  curl -sL http://localhost:8080/cockpit/itineraire          Itinéraire et carte
+  curl -sL http://localhost:8080/cockpit/capteurs             Simuler un capteur
+  curl -sL http://localhost:8080/                                        Accueil

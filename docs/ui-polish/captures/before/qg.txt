@@ -1,0 +1,25 @@
+
+┌─ STAR COMMAND · RAPPORT AU QG ───────────────────────────────────────────────┐
+│ Explorateur : Stéphane Lévin                                                 │
+│ Mission     : Seul dans le Namib                                             │
+│ Jour        : █████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  16/121               │
+│ Vigilance   : [ATTENTION]                                                    │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+  SYNTHÈSE
+  COCKPIT    [DANGER]     47.2 °C · 2 alerte(s) active(s)
+  MISSIONS   [ATTENTION]  2/7 tâches · paquetage incomplet
+
+  HISTORIQUE DES TESTS
+  Date          Score   Niveau    Source
+  ──────────────────────────────────────────────
+  03/12 22:38   2/3     Fatigue   via terminal
+  03/12 22:18   3/3     OK        site web
+  03/12 13:10   3/3     OK        site web
+  03/12 06:40   1/3     Danger    site web
+
+Faire un test :
+  curl -sL http://localhost:8080/vigilance
+────────────────────────────────────────────────────────────────────────────────
+  curl -sL http://localhost:8080/cockpit                         Tableau de bord
+  curl -sL http://localhost:8080/                                        Accueil

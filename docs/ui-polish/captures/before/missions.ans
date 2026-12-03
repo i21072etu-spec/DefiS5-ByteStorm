@@ -1,0 +1,28 @@
+[1;33mMISSIONS DU 03/12/2026[0m
+
+[33m███████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m  2/7 tâches (29 %)
+
+[1;36m  SANTÉ[0m[90m  1/2[0m
+  [32m[x][0m   21  [2mBilan de santé du matin (pouls, tension, poids)[0m
+  [90m[ ][0m   22  Prélèvement salivaire, protocole IDEE
+
+[1;36m  MAINTENANCE[0m[90m  1/2[0m
+  [32m[x][0m   23  [2mNettoyer les panneaux solaires[0m[33m via terminal[0m
+  [90m[ ][0m   24  Vérifier l'éolienne et ses haubans
+
+[1;36m  SÉCURITÉ[0m[90m  0/2[0m
+  [90m[ ][0m   25  Contrôler la filtration d'eau
+  [90m[ ][0m   27  Recharger et tester la balise de détresse
+
+[1;36m  CAMP[0m[90m  0/1[0m
+  [90m[ ][0m   26  Ronde du camp avec le robot CH2019
+
+Valider une tâche (ex. n°22) :
+[36m  curl -d "fait=1" http://localhost:8080/missions/22[0m
+
+[90m────────────────────────────────────────────────────────────────────────────────[0m
+  [36mcurl -sL http://localhost:8080/missions/[id][0m[90m                Détail d'une tâche[0m
+  [36mcurl -sL http://localhost:8080/missions?jour=AAAA-MM-JJ[0m[90m          Un autre jour[0m
+  [36mcurl -sL http://localhost:8080/sortie[0m[90m                      Paquetage de sortie[0m
+  [36mcurl -sL http://localhost:8080/cockpit[0m[90m                         Tableau de bord[0m
+  [36mcurl -sL http://localhost:8080/[0m[90m                                        Accueil[0m[0m

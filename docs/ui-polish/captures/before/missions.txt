@@ -1,0 +1,28 @@
+MISSIONS DU 03/12/2026
+
+███████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  2/7 tâches (29 %)
+
+  SANTÉ  1/2
+  [x]   21  Bilan de santé du matin (pouls, tension, poids)
+  [ ]   22  Prélèvement salivaire, protocole IDEE
+
+  MAINTENANCE  1/2
+  [x]   23  Nettoyer les panneaux solaires via terminal
+  [ ]   24  Vérifier l'éolienne et ses haubans
+
+  SÉCURITÉ  0/2
+  [ ]   25  Contrôler la filtration d'eau
+  [ ]   27  Recharger et tester la balise de détresse
+
+  CAMP  0/1
+  [ ]   26  Ronde du camp avec le robot CH2019
+
+Valider une tâche (ex. n°22) :
+  curl -d "fait=1" http://localhost:8080/missions/22
+
+────────────────────────────────────────────────────────────────────────────────
+  curl -sL http://localhost:8080/missions/[id]                Détail d'une tâche
+  curl -sL http://localhost:8080/missions?jour=AAAA-MM-JJ          Un autre jour
+  curl -sL http://localhost:8080/sortie                      Paquetage de sortie
+  curl -sL http://localhost:8080/cockpit                         Tableau de bord
+  curl -sL http://localhost:8080/                                        Accueil
