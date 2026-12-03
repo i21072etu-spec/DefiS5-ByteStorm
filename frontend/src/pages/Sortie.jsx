@@ -41,7 +41,7 @@ function ChargeBar({ item }) {
   if (item.charge_pct === null) return <span style={s.muted}>—</span>
   const low = item.min_charge_pct !== null && item.charge_pct < item.min_charge_pct
   return (
-    <span>
+    <span style={{ whiteSpace: 'nowrap' }}>
       <span style={s.barOuter}>
         <span style={{ display: 'block', width: `${item.charge_pct}%`, height: '100%', background: low ? 'var(--danger)' : 'var(--ok)' }} />
       </span>
@@ -127,6 +127,7 @@ export default function Sortie() {
           </div>
           {data.missing.length > 0 && <p style={s.problems}>Manquant : {data.missing.join(', ')}</p>}
           {data.low_charge.length > 0 && <p style={s.problems}>Charge insuffisante : {data.low_charge.join(', ')}</p>}
+          <div style={{ overflowX: 'auto' }}>
           <table style={s.table}>
             <thead>
               <tr>
@@ -149,6 +150,7 @@ export default function Sortie() {
               })}
             </tbody>
           </table>
+          </div>
           <p style={s.muted}>
             Dans votre terminal :{' '}
             <code style={s.code}>curl -d "item=telephone&charge=95" {window.location.origin}/sortie</code>
