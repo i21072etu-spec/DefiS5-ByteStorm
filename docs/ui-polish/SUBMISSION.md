@@ -1,43 +1,43 @@
-# Submission texts (ready to paste)
+# Défi "curl-moi ça": submission (paste on the platform before 08:01)
 
-## Défi "curl-moi ça" (Othila Academy)
+Required by the organizer: root URL, three curl commands in order, team name, contact.
+No video, no file. *"Si la commande officielle ne renvoie pas de texte sur la racine, le rendu
+n'est pas évalué."*
 
-**URL:** https://defi-principal-bytestorm.nuit2026.com
-(fallback if the national-subject site is down: https://bytestorm.nuit2026.com)
+## To paste
 
-**Texte (FR):**
+```
+Adresse de la racine : https://bytestorm.nuit2026.com
 
-> Notre réponse au sujet national, « Seul dans le Namib », est une seule application avec deux
-> faces sur la même adresse. Un navigateur reçoit le site React ; `curl` reçoit la même application
-> en texte, 80 colonnes, couleurs ANSI, avec les mêmes données. Le serveur décide à chaque requête
-> (User-Agent et en-tête Accept, `?format=text` pour forcer, `?T` pour retirer les couleurs).
->
-> C'est le cockpit pensé pour une liaison satellite texte : chaque page indique sa taille en Ko, et
-> `/sms` résume l'état de l'explorateur en moins de 160 caractères, la taille d'un SMS Iridium.
->
-> À essayer :
-> ```
-> curl -sL https://defi-principal-bytestorm.nuit2026.com
-> curl -sL https://defi-principal-bytestorm.nuit2026.com/aide
-> curl -sL https://defi-principal-bytestorm.nuit2026.com/cockpit
-> curl -sL https://defi-principal-bytestorm.nuit2026.com/missions
-> curl -sL -d "fait=1" https://defi-principal-bytestorm.nuit2026.com/missions/[n°]
-> curl -sL https://defi-principal-bytestorm.nuit2026.com/sortie
-> curl -sL https://defi-principal-bytestorm.nuit2026.com/vigilance
-> curl -sL https://defi-principal-bytestorm.nuit2026.com/qg
-> curl -sL https://defi-principal-bytestorm.nuit2026.com/sms
-> curl -sN https://defi-principal-bytestorm.nuit2026.com/anim
-> ```
-> Une tâche validée avec `curl -d "fait=1"` apparaît sur la page Missions du site web, marquée
-> « via terminal ». Toujours en `https://` : en `http://`, une redirection transforme le POST en GET.
+Commandes (dans l'ordre) :
+1. curl -sL https://bytestorm.nuit2026.com
+2. curl -sL -d "fait=1" https://bytestorm.nuit2026.com/missions/22
+3. curl -sL https://bytestorm.nuit2026.com/cockpit
 
-(Replace `[n°]` with a real task number once the national-subject database is seeded.)
+Équipe : ByteStorm
+Contact : mohasseenn@gmail.com
+```
 
-## Sujet national
+## Why these three commands
 
-**URL:** https://defi-principal-bytestorm.nuit2026.com
-**Code:** https://github.com/i21072etu-spec/defi2018 (national subject),
-https://github.com/i21072etu-spec/DefiS5-ByteStorm (terminal layer for the curl défi)
+1. **Home** (eliminatory): application name, purpose in 3 lines, status of each module, the
+   "À FAIRE MAINTENANT" action and every command.
+2. **Write action** (interaction, 6 points): the screen answers "TÂCHE VALIDÉE" with the progress
+   bar; the same task appears done, marked "via terminal", on the web `/missions` page.
+3. **Cockpit** (flair, 6 points): gauges with thresholds, 24-hour trend lines, alerts, weather.
 
-The site only says projects are "déposés sur le site pérenne" and the night ends Friday 4 December
-at 08:01. Check the team page on nuitdelinfo.com for the exact fields (URL, repo, video?) before 07:30.
+## Before submitting
+
+Run the 3 commands once from a phone hotspot (or `bash docs/ui-polish/jury-check.sh`), then
+re-seed, because the write changes the data:
+
+```bash
+ssh bytestorm@77.216.173.8 'cd /var/www/DefiS5-ByteStorm/backend && ../.venv/bin/python manage.py seed_namib'
+```
+
+## Accepted risk
+
+The défi says *"Ce n'est pas un second projet… Le défi se greffe sur votre réponse au sujet
+national"*. The team's national-subject site is https://defi-principal-bytestorm.nuit2026.com, and
+this submission uses a separate app on the same subject. Decision taken: submit this site anyway.
+Possible effect: fewer points for "lien avec le sujet national" (2 points).
