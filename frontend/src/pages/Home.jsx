@@ -37,44 +37,48 @@ function Dashboard({ data }) {
   const action = nextAction(data)
   return (
     <>
-      <section className="card hero" aria-label="Température">
-        <div className="hero-line">
-          <p className="hero-figure">{num(c.temperature)}<small>°C</small></p>
-          <StatusBadge status={c.status} size="lg" />
-        </div>
-        <p className="muted">{reason(c)}</p>
-      </section>
+      <div className="home-main">
+        <section className="card hero" aria-label="Température">
+          <div className="hero-line">
+            <p className="hero-figure">{num(c.temperature)}<small>°C</small></p>
+            <StatusBadge status={c.status} size="lg" />
+          </div>
+          <p className="muted">{reason(c)}</p>
+        </section>
 
-      <Link to={action.to} className={`next-action${action.tone ? ` ${action.tone}` : ''}`}>
-        <span>
-          <span className="na-kicker">Prochaine action</span><br />
-          <span className="na-title">{action.title}</span>
-        </span>
-        <span className="na-arrow" aria-hidden="true">›</span>
-      </Link>
+        <Link to={action.to} className={`next-action${action.tone ? ` ${action.tone}` : ''}`}>
+          <span>
+            <span className="na-kicker">Prochaine action</span><br />
+            <span className="na-title">{action.title}</span>
+          </span>
+          <span className="na-arrow" aria-hidden="true">›</span>
+        </Link>
+      </div>
 
-      <section className="grid-3" aria-label="Modules">
-        <Link to="/cockpit" className="tile">
-          <span className="tile-label">Cockpit</span>
-          <span className="tile-value">{c.active_alerts}</span>
-          <span className="small muted">{c.active_alerts > 1 ? 'alertes' : 'alerte'}</span>
-        </Link>
-        <Link to="/missions" className="tile">
-          <span className="tile-label">Missions</span>
-          <span className="tile-value">{m.tasks_done}/{m.tasks_total}</span>
-          <span className="small muted">{m.pack_ready ? '✔ sac prêt' : '✘ sac incomplet'}</span>
-        </Link>
-        <Link to="/vigilance" className="tile">
-          <span className="tile-label">Vigilance</span>
-          <span className="tile-value">{v.last_total ? `${v.last_score}/${v.last_total}` : '--'}</span>
-          <StatusBadge status={v.status} />
-        </Link>
-      </section>
+      <div className="home-side">
+        <section className="grid-3 home-tiles" aria-label="Modules">
+          <Link to="/cockpit" className="tile">
+            <span className="tile-label">Cockpit</span>
+            <span className="tile-value">{c.active_alerts}</span>
+            <span className="small muted">{c.active_alerts > 1 ? 'alertes' : 'alerte'}</span>
+          </Link>
+          <Link to="/missions" className="tile fatigue-hide">
+            <span className="tile-label">Missions</span>
+            <span className="tile-value">{m.tasks_done}/{m.tasks_total}</span>
+            <span className="small muted">{m.pack_ready ? '✔ sac prêt' : '✘ sac incomplet'}</span>
+          </Link>
+          <Link to="/vigilance" className="tile fatigue-hide">
+            <span className="tile-label">Vigilance</span>
+            <span className="tile-value">{v.last_total ? `${v.last_score}/${v.last_total}` : '--'}</span>
+            <StatusBadge status={v.status} />
+          </Link>
+        </section>
 
-      <Link to="/qg" className="card link-row">
-        <span>Rapport du QG (Star Command)</span>
-        <span aria-hidden="true">›</span>
-      </Link>
+        <Link to="/qg" className="card link-row fatigue-hide">
+          <span>Rapport du QG (Star Command)</span>
+          <span aria-hidden="true">›</span>
+        </Link>
+      </div>
     </>
   )
 }
@@ -90,10 +94,12 @@ export default function Home() {
         updatedAt={poll.updatedAt}
         error={poll.error}
       />
-      <LiveGate poll={poll} heights={[112, 80, 96]}>
-        {(data) => <Dashboard data={data} />}
-      </LiveGate>
-      <Command command={`curl -sL ${origin()}`} />
+      <div className="home-grid">
+        <LiveGate poll={poll} heights={[112, 80, 96]}>
+          {(data) => <Dashboard data={data} />}
+        </LiveGate>
+        <Command command={`curl -sL ${origin()}`} className="fatigue-hide" />
+      </div>
     </>
   )
 }

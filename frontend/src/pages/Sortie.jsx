@@ -107,7 +107,7 @@ export default function Sortie() {
         {(data) => {
           const items = [...data.items].sort((a, b) => Number(!(a.required && !a.ok)) - Number(!(b.required && !b.ok)))
           return (
-            <>
+            <div className="sortie-cols">
               <section className={`card hero ${data.ready ? 'tone-ok' : 'tone-danger'}`} aria-live="polite">
                 <p className={data.ready ? 'tone-text-ok' : 'tone-text-danger'} style={{ fontSize: 'var(--fs-28)', fontWeight: 800, lineHeight: 1.15 }}>
                   <span aria-hidden="true">{data.ready ? '✔' : '✘'}</span> {data.ready ? 'Prêt pour la sortie' : 'Sortie déconseillée'}
@@ -115,10 +115,10 @@ export default function Sortie() {
                 {data.missing.length > 0 && <p><strong>Manquant :</strong> {data.missing.join(', ')}</p>}
                 {data.low_charge.length > 0 && <p><strong>Charge insuffisante :</strong> {data.low_charge.join(', ')}</p>}
               </section>
-              <ul className="list" style={{ gap: 'var(--sp-3)' }}>
+              <ul className="list sortie-items" style={{ gap: 'var(--sp-3)' }}>
                 {items.map((i) => <ItemCard key={i.slug} item={i} onSave={save} busy={busy === i.slug} />)}
               </ul>
-            </>
+            </div>
           )
         }}
       </LiveGate>

@@ -12,43 +12,45 @@ import { ddmm, hhmm, num, origin } from '../app/ui/format.js'
 function Report({ r }) {
   const { explorer: e, cockpit: c, missions: m } = r
   return (
-    <>
-      <section className="card">
-        <div className="row" style={{ justifyContent: 'space-between' }}>
-          <span>
-            <strong style={{ fontSize: 'var(--fs-20)' }}>{e.name}</strong><br />
-            <span className="small muted">{e.mission}</span>
-          </span>
-          <StatusBadge status={r.status} size="lg" label="Vigilance" />
-        </div>
-        <div className="row" style={{ justifyContent: 'space-between' }}>
-          <span className="small muted">Jour de mission</span>
-          <span className="num" style={{ fontWeight: 800 }}>{e.day}/{e.days_total}</span>
-        </div>
-        <div className="progress" role="progressbar" aria-label="Jours de mission écoulés"
-          aria-valuemin={0} aria-valuemax={e.days_total} aria-valuenow={e.day}>
-          <div style={{ width: `${(e.day / e.days_total) * 100}%`, background: 'var(--accent)' }} />
-        </div>
-        <span className="small muted">{e.days_total - e.day} jours restants</span>
-      </section>
+    <div className="qg-cols">
+      <div className="qg-main">
+        <section className="card">
+          <div className="row" style={{ justifyContent: 'space-between' }}>
+            <span>
+              <strong style={{ fontSize: 'var(--fs-20)' }}>{e.name}</strong><br />
+              <span className="small muted">{e.mission}</span>
+            </span>
+            <StatusBadge status={r.status} size="lg" label="Vigilance" />
+          </div>
+          <div className="row" style={{ justifyContent: 'space-between' }}>
+            <span className="small muted">Jour de mission</span>
+            <span className="num" style={{ fontWeight: 800 }}>{e.day}/{e.days_total}</span>
+          </div>
+          <div className="progress" role="progressbar" aria-label="Jours de mission écoulés"
+            aria-valuemin={0} aria-valuemax={e.days_total} aria-valuenow={e.day}>
+            <div style={{ width: `${(e.day / e.days_total) * 100}%`, background: 'var(--accent)' }} />
+          </div>
+          <span className="small muted">{e.days_total - e.day} jours restants</span>
+        </section>
 
-      <section className="grid-3" aria-label="Modules">
-        <Link to="/cockpit" className="tile">
-          <span className="tile-label">Cockpit</span>
-          <span className="tile-value">{num(c.temperature)}°</span>
-          <StatusBadge status={c.status} />
-        </Link>
-        <Link to="/missions" className="tile">
-          <span className="tile-label">Missions</span>
-          <span className="tile-value">{m.tasks_done}/{m.tasks_total}</span>
-          <span className="small muted">{m.pack_ready ? '✔ sac prêt' : '✘ sac incomplet'}</span>
-        </Link>
-        <Link to="/vigilance" className="tile">
-          <span className="tile-label">Vigilance</span>
-          <span className="tile-value">{r.last_test ? `${r.last_test.score}/${r.last_test.total}` : '--'}</span>
-          <span className="small muted">{r.last_test ? hhmm(r.last_test.created_at) : 'aucun test'}</span>
-        </Link>
-      </section>
+        <section className="grid-3" aria-label="Modules">
+          <Link to="/cockpit" className="tile">
+            <span className="tile-label">Cockpit</span>
+            <span className="tile-value">{num(c.temperature)}°</span>
+            <StatusBadge status={c.status} />
+          </Link>
+          <Link to="/missions" className="tile">
+            <span className="tile-label">Missions</span>
+            <span className="tile-value">{m.tasks_done}/{m.tasks_total}</span>
+            <span className="small muted">{m.pack_ready ? '✔ sac prêt' : '✘ sac incomplet'}</span>
+          </Link>
+          <Link to="/vigilance" className="tile">
+            <span className="tile-label">Vigilance</span>
+            <span className="tile-value">{r.last_test ? `${r.last_test.score}/${r.last_test.total}` : '--'}</span>
+            <span className="small muted">{r.last_test ? hhmm(r.last_test.created_at) : 'aucun test'}</span>
+          </Link>
+        </section>
+      </div>
 
       <section className="section" aria-labelledby="historique">
         <h2 id="historique" className="section-title">Historique des tests</h2>
@@ -78,7 +80,7 @@ function Report({ r }) {
           </div>
         )}
       </section>
-    </>
+    </div>
   )
 }
 

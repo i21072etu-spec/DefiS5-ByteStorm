@@ -14,7 +14,7 @@ from terminal.views_base import terminal_route
 
 @terminal_route
 def dashboard(request, ctx):
-    return scr.dashboard(svc.dashboard(), **ctx)
+    return scr.dashboard(svc.dashboard(), history=svc.history(), **ctx)
 
 
 @terminal_route

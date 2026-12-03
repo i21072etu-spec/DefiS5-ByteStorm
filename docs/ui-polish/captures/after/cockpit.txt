@@ -1,15 +1,15 @@
-NAMIB · COCKPIT                                                     relevé 23:17
+NAMIB · COCKPIT                                                     relevé 23:40
 
   État général : [DANGER]
 
 ┌─ ALERTES ACTIVES (2) ────────────────────────────────────────────────────────┐
-│ DANGER    22:59  n°12  serpent                                               │
+│ DANGER    23:22  n°12  serpent                                               │
 │     CH2019 : serpent détecté à 40 m au nord-est du camp                      │
-│ ATTENTION 22:47  n°11  chaleur                                               │
+│ ATTENTION 23:10  n°11  chaleur                                               │
 │     Température au sol 47 °C : risque de coup de chaleur, buvez 50 cl        │
 │                                                                              │
 │ Acquitter l'alerte n°12 :                                                    │
-│ curl -d "ack=1" http://127.0.0.1:8100/cockpit/alertes/12                     │
+│ curl -d "ack=1" http://127.0.0.1:8101/cockpit/alertes/12                     │
 └──────────────────────────────────────────────────────────────────────────────┘
 
   CAPTEURS
@@ -23,6 +23,11 @@ NAMIB · COCKPIT                                                     relevé 23:
   ██████████│█░░░░░░░░  OK                ██████│██████░░░░░░░  OK
   │ seuil d'alerte   ▲ danger si la valeur monte   ▼ danger si elle baisse
 
+  TENDANCE 24 H
+  Température     ···▁▁▁▁▁▁▃▃▃▆▆▆██████▅▅█  min 24.2 · max 48.4 °C  ATTENTION
+  Hydratation     ···███▇▇▇▄▄▄▂▂▂▁▁▁▁▁▁▃▃▂  min 55 · max 80 %
+  Fréq. cardiaque ···▁▁▁▂▂▂▄▄▄▇▇▇███▇▇▇▅▅▆  min 69 · max 109 bpm
+
   MÉTÉO
   JOUR   MIN  MAX  VENT     HUM.  PRÉVISION
   03/12  24°  49°  18 km/h  8 %   Ensoleillé, chaleur extrême
@@ -34,7 +39,8 @@ NAMIB · COCKPIT                                                     relevé 23:
   Prochaine étape : Hélisurface de Sossusvlei  (-24.728, 15.342)
 
 ────────────────────────────────────────────────────────────────────────────────
-  curl -sL http://127.0.0.1:8100/cockpit/alertes                         Alertes
-  curl -sL http://127.0.0.1:8100/cockpit/itineraire              Carte du trajet
-  curl -sL http://127.0.0.1:8100/cockpit/capteurs             Simuler un capteur
-  curl -sL http://127.0.0.1:8100/                                        Accueil
+  curl -sL http://127.0.0.1:8101/cockpit/alertes                         Alertes
+  curl -sL http://127.0.0.1:8101/cockpit/itineraire              Carte du trajet
+  curl -sL http://127.0.0.1:8101/cockpit/capteurs             Simuler un capteur
+  curl -sL http://127.0.0.1:8101/                                        Accueil
+  Cette page : 3,4 Ko · lisible par liaison satellite.

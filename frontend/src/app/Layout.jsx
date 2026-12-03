@@ -1,8 +1,12 @@
 // Owner: Person C. App shell: top bar (phase + desktop nav), danger banner,
 // bottom tab bar on phones. Sets data-phase="day"|"night" on <html>.
-import { useEffect, useState } from 'react'
+// Alert feedback (vibration, sound, banner pulse) and fatigue mode toggles live
+// in the top bar (design system section 8). Fatigue sets data-fatigue="1".
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { usePolling } from './usePolling.js'
+import { usePref } from './prefs.js'
+import { useAlertFeedback } from './useAlertFeedback.js'
 import Icon from './ui/Icon.jsx'
 
 const TABS = [
@@ -49,15 +53,13 @@ function usePhase() {
   return { phase: namibPhase(now), clock: windhoekClock(now) }
 }
 
-function DangerBanner() {
-  const { data } = usePolling('/api/summary/', 5000)
-  const c = data?.cockpit
+function DangerBanner({ cockpit: c, bannerRef }) {
   if (!c || c.status !== 'danger') return null
   const why = c.danger_alerts > 0
     ? `${c.danger_alerts} alerte${c.danger_alerts > 1 ? 's' : ''} danger`
     : 'Température critique'
   return (
-    <Link to="/cockpit" className="danger-banner">
+    <Link to="/cockpit" className="danger-banner" ref={bannerRef}>
       <span className="danger-banner-inner">
         <span aria-hidden="true">▲</span>
         <span>Danger · {why}</span>
@@ -67,12 +69,32 @@ function DangerBanner() {
   )
 }
 
+function Toggle({ on, onChange, icon, label }) {
+  return (
+    <button type="button" className="tool-toggle" aria-pressed={on} onClick={() => onChange(!on)}>
+      <Icon name={icon} size={22} />
+      <span className="tool-label">{label}</span>
+    </button>
+  )
+}
+
 export default function Layout() {
   const { phase, clock } = usePhase()
   const { pathname } = useLocation()
   const wide = pathname.startsWith('/cockpit')
+  const { data } = usePolling('/api/summary/', 5000)
+  const cockpit = data?.cockpit
+  const bannerRef = useRef(null)
+  const [soundOn, setSoundOn] = usePref('namib.alertSound', true)
+  const [fatigue, setFatigue] = usePref('namib.fatigue', false)
 
+  useAlertFeedback(cockpit, soundOn, bannerRef)
   useEffect(() => { window.scrollTo(0, 0) }, [pathname])
+  useLayoutEffect(() => {
+    const root = document.documentElement
+    if (fatigue) root.dataset.fatigue = '1'
+    else delete root.dataset.fatigue
+  }, [fatigue])
 
   return (
     <>
@@ -90,12 +112,24 @@ export default function Layout() {
           </nav>
           <span className="phase" title="Heure locale du désert (Windhoek)">
             <Icon name={phase === 'day' ? 'sun' : 'moon'} size={18} />
-            <span>{phase === 'day' ? 'Jour' : 'Nuit'} · <span className="num">{clock}</span></span>
+            <span><span className="phase-word">{phase === 'day' ? 'Jour' : 'Nuit'} · </span><span className="num">{clock}</span></span>
           </span>
+          <div className="tools">
+            <Toggle on={soundOn} onChange={setSoundOn} icon={soundOn ? 'sound' : 'sound-off'} label="Son des alertes" />
+            <Toggle on={fatigue} onChange={setFatigue} icon="fatigue" label="Mode fatigue" />
+          </div>
         </div>
-        <DangerBanner />
+        <DangerBanner cockpit={cockpit} bannerRef={bannerRef} />
       </header>
       <main id="contenu" className={wide ? 'wide' : undefined} tabIndex={-1}>
+        {fatigue && (
+          <div className="fatigue-banner" role="status">
+            <span><span aria-hidden="true">● </span>Mode fatigue actif</span>
+            <button type="button" className="btn" onClick={() => setFatigue(false)}>
+              Revenir à l'affichage complet
+            </button>
+          </div>
+        )}
         <Outlet />
       </main>
       <nav className="tabbar" aria-label="Navigation principale (mobile)">

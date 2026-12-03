@@ -26,8 +26,8 @@ class BaseScreenTests(ScreenAssertions, TestCase):
         self.assertNotIn("(s)", text)
         self.assertIn("À FAIRE MAINTENANT  Acquitter l'alerte danger", text)
         self.assertIn(f"curl -sL {LONG_BASE}/cockpit/alertes", text)
-        self.assertRegex(text.rstrip().split("\n")[-1], r"Cette page : \d+,\d Ko")
-        self.assertLessEqual(len(text.rstrip("\n").split("\n")), 40)
+        self.assertNotIn("Cette page", text)  # added once by terminal_route (test_routes)
+        self.assertLessEqual(len(text.rstrip("\n").split("\n")), 39)  # 40 with the size line
         for name in ("COCKPIT", "MISSIONS", "VIGILANCE"):
             self.assertIn(f"  {name}", text)
         for path, _ in base.ROUTES:

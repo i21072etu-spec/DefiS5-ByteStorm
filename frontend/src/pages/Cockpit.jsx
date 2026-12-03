@@ -164,7 +164,7 @@ function Dashboard() {
         updatedAt={poll.updatedAt}
         error={poll.error}
       />
-      <Tabs />
+      <Tabs className="fatigue-hide" />
       <LiveGate poll={poll} heights={[150, 180, 180]}>
         {(data) => {
           const readings = [...data.readings].sort((a, b) => SENSOR_ORDER.indexOf(a.kind) - SENSOR_ORDER.indexOf(b.kind))
@@ -182,23 +182,25 @@ function Dashboard() {
                   {alerts.map((a) => <AlertCard key={a.id} alert={a} onAck={ack} busy={busy === a.id} />)}
                   {ackError && <p className="tone-text-danger" role="alert">▲ {ackError}</p>}
                 </section>
-                <NextWaypoint data={data} route={route.data} />
+                <div className="fatigue-hide"><NextWaypoint data={data} route={route.data} /></div>
               </div>
               <div>
                 <section className="section" aria-labelledby="capteurs">
                   <h2 id="capteurs" className="section-title">Capteurs</h2>
-                  <div className="grid-2">
+                  <div className="grid-2 gauges">
                     {readings.map((r) => <Gauge key={r.kind} reading={r} />)}
                   </div>
                 </section>
-                <Forecast days={data.forecast} />
-                <SensorForm onDone={poll.reload} />
+                <div className="fatigue-hide cockpit-extra">
+                  <Forecast days={data.forecast} />
+                  <SensorForm onDone={poll.reload} />
+                </div>
               </div>
             </div>
           )
         }}
       </LiveGate>
-      <Command command={`curl -sL ${origin()}/cockpit`} />
+      <Command command={`curl -sL ${origin()}/cockpit`} className="fatigue-hide" />
     </>
   )
 }
@@ -223,7 +225,7 @@ function Alerts() {
           const open = data.filter((a) => !a.acknowledged).sort(byDanger)
           const done = data.filter((a) => a.acknowledged)
           return (
-            <div className="stack">
+            <div className="stack alerts-log">
               {data.length === 0 && <p className="card">Aucune alerte enregistrée.</p>}
               {open.map((a) => <AlertCard key={a.id} alert={a} onAck={ack} busy={busy === a.id} />)}
               {ackError && <p className="tone-text-danger" role="alert">▲ {ackError}</p>}
@@ -301,7 +303,7 @@ function Itinerary() {
         {(data) => {
           const next = data.find((w) => !w.reached)
           return (
-            <>
+            <div className="itin-cols">
               <section className="card map" aria-label="Carte">
                 <MapSvg waypoints={data} />
                 <ul className="legend">
@@ -333,7 +335,7 @@ function Itinerary() {
                   )
                 })}
               </ol>
-            </>
+            </div>
           )
         }}
       </LiveGate>
@@ -348,9 +350,9 @@ const TABS = [
   ['/cockpit/itineraire', 'Itinéraire'],
 ]
 
-function Tabs() {
+function Tabs({ className = '' }) {
   return (
-    <nav className="segmented" aria-label="Sections du cockpit">
+    <nav className={`segmented ${className}`.trim()} aria-label="Sections du cockpit">
       {TABS.map(([to, label]) => <NavLink key={to} to={to} end>{label}</NavLink>)}
     </nav>
   )

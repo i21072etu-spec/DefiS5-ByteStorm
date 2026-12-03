@@ -87,6 +87,7 @@ curl -sL -d "item=trousse&present=1" $SITE/sortie      # fix the pack
 curl -sL $SITE/vigilance                               # 3-question vigilance test
 curl -sL -d "reponses=b,a,a" $SITE/vigilance           # result, alert, report to HQ
 curl -sL $SITE/qg                                      # Star Command
+curl -sL $SITE/sms                                     # mission state in one 160-char satellite SMS
 curl -sN $SITE/anim                                    # sunrise over the dunes (5 s)
 curl -sL "$SITE/?T"                                    # same screen, no colours
 ```

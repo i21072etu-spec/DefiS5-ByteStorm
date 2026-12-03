@@ -84,19 +84,22 @@ function TaskList() {
         updatedAt={poll.updatedAt}
         error={poll.error}
       />
-      <div className="progress" role="progressbar" aria-label="Tâches faites"
+      <div className="progress fatigue-hide" role="progressbar" aria-label="Tâches faites"
         aria-valuemin={0} aria-valuemax={d?.total || 0} aria-valuenow={d?.done || 0}>
         <div style={{ width: d?.total ? `${(d.done / d.total) * 100}%` : 0 }} />
       </div>
-      <DayStepper day={shownDay} today={today} onChange={pickDay} />
+      <div className="fatigue-hide"><DayStepper day={shownDay} today={today} onChange={pickDay} /></div>
       {actionError && <p className="tone-text-danger" role="alert">▲ {actionError}</p>}
       <LiveGate poll={poll} heights={[60, 60, 60, 60, 60]}>
         {(data) => {
           const todo = data.tasks.filter((t) => !t.done)
           const done = data.tasks.filter((t) => t.done)
           return (
-            <>
+            <div className="missions-cols">
               {data.tasks.length === 0 && <p className="card">Aucune tâche prévue ce jour-là.</p>}
+              {data.tasks.length > 0 && todo.length === 0 && (
+                <p className="card fatigue-only"><span><span className="tone-text-ok" aria-hidden="true">✔ </span>Toutes les tâches sont faites.</span></p>
+              )}
               {todo.length > 0 && (
                 <section className="section" aria-labelledby="todo">
                   <h2 id="todo" className="section-title">À faire <span className="muted num">{todo.length}</span></h2>
@@ -104,16 +107,16 @@ function TaskList() {
                 </section>
               )}
               {done.length > 0 && (
-                <section className="section" aria-labelledby="done">
+                <section className="section fatigue-hide" aria-labelledby="done">
                   <h2 id="done" className="section-title">Faites <span className="muted num">{done.length}</span></h2>
                   <ul className="list">{done.map((t) => <TaskRow key={t.id} task={t} onToggle={toggle} busy={busy === t.id} />)}</ul>
                 </section>
               )}
-            </>
+            </div>
           )
         }}
       </LiveGate>
-      <Command command={`curl -d "fait=1" ${origin()}/missions/${firstTodo?.id ?? d?.tasks[0]?.id ?? 1}`} />
+      <Command command={`curl -d "fait=1" ${origin()}/missions/${firstTodo?.id ?? d?.tasks[0]?.id ?? 1}`} className="fatigue-hide" />
     </>
   )
 }
@@ -123,7 +126,7 @@ function TaskDetail({ id }) {
   const { toggle, busy, error: actionError } = useToggle(poll.reload)
   const task = poll.data
   return (
-    <>
+    <div className="focus-col task-detail">
       <Link to="/missions" className="link-row" style={{ justifyContent: 'flex-start', gap: 'var(--sp-2)' }}>
         <span aria-hidden="true">‹</span> Toutes les tâches
       </Link>
@@ -160,7 +163,7 @@ function TaskDetail({ id }) {
         )}
       </LiveGate>
       <Command command={`curl -d "fait=1" ${origin()}/missions/${id}`} />
-    </>
+    </div>
   )
 }
 

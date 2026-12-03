@@ -140,3 +140,40 @@ class CockpitApiTests(SeededTestCase):
         r = self.client.post("/api/cockpit/capteurs/", {"kind": "pluie", "value": 1},
                              content_type="application/json")
         self.assertEqual(r.status_code, 400)
+
+
+class CockpitHistoryTests(ShapeMixin, SeededTestCase):
+    def test_shape(self):
+        self.assertSameShape(cockpit.history(), "cockpit", "history")
+
+    def test_series_oldest_first_within_window(self):
+        from datetime import datetime, timedelta
+
+        from django.utils import timezone
+
+        start = timezone.now() - timedelta(hours=24)
+        h = cockpit.history()
+        self.assertEqual(h["hours"], 24)
+        self.assertEqual([s["kind"] for s in h["series"]],
+                         ["temperature", "hydratation", "frequence_cardiaque"])
+        for s in h["series"]:
+            stamps = [datetime.fromisoformat(p["t"]) for p in s["points"]]
+            self.assertGreaterEqual(len(stamps), 7)
+            self.assertEqual(stamps, sorted(stamps))
+            self.assertTrue(all(t >= start - timedelta(seconds=1) for t in stamps))
+            values = [p["v"] for p in s["points"]]
+            self.assertEqual((s["min"], s["max"], s["last"]), (min(values), max(values), values[-1]))
+        self.assertEqual(h["series"][0]["last"], 47.2)
+        self.assertGreater(len(cockpit.history(96)["series"][0]["points"]), 24)
+
+    def test_one_query(self):
+        with self.assertNumQueries(1):
+            cockpit.history()
+
+    def test_api(self):
+        r = self.client.get("/api/cockpit/historique/?heures=6")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.json()["hours"], 6)
+        self.assertEqual(self.client.get("/api/cockpit/historique/?heures=500").json()["hours"], 96)
+        self.assertEqual(self.client.get("/api/cockpit/historique/?heures=0").json()["hours"], 1)
+        self.assertEqual(self.client.get("/api/cockpit/historique/?heures=x").json()["hours"], 24)

@@ -88,6 +88,8 @@ curl -sL --max-time 10 -d "ack=1" $SITE/cockpit/alertes/12
 curl -sL --max-time 10 $SITE/vigilance                        # vigilance test
 curl -sL --max-time 10 -d "reponses=b,a,a" $SITE/vigilance    # result + HQ report
 curl -sL --max-time 10 $SITE/qg                               # Star Command
+curl -sL --max-time 10 $SITE/sms                              # 160-char satellite SMS
+curl -sL --max-time 10 "$SITE/sms?brut"                       # raw SMS text only (one line)
 curl -sL --max-time 10 $SITE/aide                             # help
 curl -sL --max-time 10 "$SITE/?T"                             # no colours
 curl -sL --max-time 10 $SITE/anim                             # animation (< 10 s)
@@ -101,7 +103,7 @@ Then open `$SITE/missions` in a browser: task 22 must show as done, with a
 Check width on every screen:
 
 ```bash
-for p in / /cockpit /cockpit/alertes /cockpit/itineraire /missions /sortie /vigilance /qg /aide; do
+for p in / /cockpit /cockpit/alertes /cockpit/itineraire /missions /sortie /vigilance /qg /sms /aide; do
   curl -sL "$SITE$p?T" | awk -v p="$p" 'length($0) > 80 { print "TOO WIDE " p ": " NR }'
 done
 ```

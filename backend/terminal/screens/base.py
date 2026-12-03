@@ -21,6 +21,7 @@ ROUTES = [
     ("/sortie", "Paquetage de sortie"),
     ("/vigilance", "Test de vigilance"),
     ("/qg", "Rapport au QG"),
+    ("/sms", "Résumé en SMS de 160 caractères"),
 ]
 
 ACTIONS = [
@@ -133,14 +134,6 @@ def _next_action_lines(summaries: dict, *, color: bool, base: str) -> list[str]:
     return lines
 
 
-def _size_line(lines: list[str], *, color: bool) -> str:
-    """Weight of the page in KB (UTF-8), French decimal comma; counts this line approximately."""
-    text = "Cette page : {} Ko · lisible par liaison satellite."
-    size = len(fit80(lines).encode("utf-8")) + len(text.encode("utf-8")) + 4
-    kb = f"{size / 1000:.1f}".replace(".", ",")
-    return "  " + paint(text.format(kb), "gray", color=color)
-
-
 def home(summaries: dict, *, color: bool, base: str) -> str:
     lines = [""] + banner(color=color) + ["", "  " + paint(SUBTITLE, "gray", color=color), ""]
     lines += [paint("  " + p, "bold", color=color) for p in PURPOSE]
@@ -155,8 +148,7 @@ def home(summaries: dict, *, color: bool, base: str) -> str:
         body += _command_lines(f"curl -sL {base}{path}", desc, color=color)[:1]
     lines += box("COMMANDES", body, color=color)
     lines += footer([("/aide", "Aide : toutes les actions")], color=color, base=base)
-    lines.append(_size_line(lines, color=color))
-    return fit80(lines)
+    return fit80(lines)  # the page size line is added by terminal_route
 
 
 def help(*, color: bool, base: str) -> str:
@@ -175,6 +167,7 @@ def help(*, color: bool, base: str) -> str:
 
     tips = [
         "Ajoutez ?T à une adresse pour retirer les couleurs (ex. /missions?T).",
+        "Ajoutez ?brut à /sms pour n'obtenir que le texte du SMS (80 colonnes).",
         "Windows PowerShell : utilisez curl.exe au lieu de curl.",
         "Chaque page répond en moins de 10 secondes, en 80 colonnes.",
         "Le même lien ouvert dans un navigateur affiche le site web.",

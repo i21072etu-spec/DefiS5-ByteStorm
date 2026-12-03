@@ -154,7 +154,7 @@ export default function Vigilance() {
 
   const inTest = test && !result
   return (
-    <>
+    <div className="focus-col">
       <PageHeader
         kicker="Vigilance"
         title={result ? 'Résultat du test' : 'Test de vigilance'}
@@ -170,6 +170,6 @@ export default function Vigilance() {
         <Intro onStart={start} busy={busy} error={error} />
       )}
       {!inTest && <Command command={`curl -sL ${origin()}/vigilance`} />}
-    </>
+    </div>
   )
 }

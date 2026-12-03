@@ -5,6 +5,7 @@ alerts. Plain dicts in and out, keys exactly as in docs/fixtures/cockpit/*.
 """
 
 import math
+from datetime import timedelta
 
 from django.utils import timezone
 
@@ -212,3 +213,30 @@ def summary() -> dict:
         "danger_alerts": sum(level == "danger" for level in active),
         "status": "ok" if worst == "info" else worst,
     }
+
+
+HISTORY_KINDS = ("temperature", "hydratation", "frequence_cardiaque")
+
+
+def history(hours: int = 24) -> dict:
+    """Readings of the last `hours` hours (1..96) for the trend sparklines, oldest first.
+
+    One query; series in HISTORY_KINDS order, each with min, max and last value
+    (None when the window has no reading for that sensor).
+    """
+    hours = max(1, min(int(hours), 96))
+    since = timezone.now() - timedelta(hours=hours)
+    rows = (SensorReading.objects.filter(kind__in=HISTORY_KINDS, recorded_at__gte=since)
+            .order_by("recorded_at", "id").values_list("kind", "value", "recorded_at"))
+    points = {kind: [] for kind in HISTORY_KINDS}
+    for kind, value, at in rows:
+        points[kind].append({"t": _iso(at), "v": _num(value)})
+    series = []
+    for kind in HISTORY_KINDS:
+        values = [p["v"] for p in points[kind]]
+        series.append({
+            "kind": kind, "label": LABELS[kind], "unit": UNITS[kind], "points": points[kind],
+            "min": min(values, default=None), "max": max(values, default=None),
+            "last": values[-1] if values else None,
+        })
+    return {"hours": hours, "series": series}

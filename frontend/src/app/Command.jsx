@@ -1,7 +1,7 @@
 // The page's curl command, shown once: it links the web face and the terminal face.
 import { useState } from 'react'
 
-export default function Command({ command, label = 'Même écran dans un terminal' }) {
+export default function Command({ command, label = 'Même écran dans un terminal', className = '' }) {
   const [copied, setCopied] = useState(false)
   const copy = () => {
     navigator.clipboard?.writeText(command).then(() => {
@@ -10,7 +10,7 @@ export default function Command({ command, label = 'Même écran dans un termina
     })
   }
   return (
-    <div className="command">
+    <div className={`command ${className}`.trim()}>
       <span className="command-label">{label}</span>
       <p className="terminal">
         <code>{command}</code>

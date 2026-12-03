@@ -2,24 +2,31 @@
 
 - terminal_route: decorator used by every terminal view (CONTRACT section 5).
 - spa_index: React index.html for browsers.
-- home (/), help_view (/aide), anim (/anim), not_found (catch-all).
+- home (/), help_view (/aide), sms (/sms), anim (/anim), not_found (catch-all).
+- Every text screen ends with its weight in Ko (one gray line).
 """
 
 import logging
+import textwrap
 import time
 from functools import cache, wraps
 
 from django.conf import settings
 from django.http import HttpResponse, JsonResponse, StreamingHttpResponse
+from django.http.response import HttpResponseBase
 from django.urls import re_path
+from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
 
 from explorer.services import Invalid, NotFound, cockpit, missions, vigilance
+from terminal import render
 from terminal.screens import base as base_screens
+from terminal.screens import sms as sms_screens
 
 logger = logging.getLogger(__name__)
 
 TEXT = "text/plain; charset=utf-8"
+SIZE_TEXT = "Cette page : {} Ko · lisible par liaison satellite."
 ANIM_MAX_SECONDS = 8.0
 
 FRONTEND_MISSING = """<!doctype html>
@@ -46,10 +53,25 @@ def spa_index(request):
     return HttpResponse(html, content_type="text/html; charset=utf-8")
 
 
+def with_size_line(body: str, color: bool) -> str:
+    """Append '  Cette page : 2,5 Ko · ...' (UTF-8 bytes of the final body, French comma)."""
+    head = body[:-1] if body.endswith("\n") else body
+    kb, text = "0,0", None
+    for _ in range(4):  # the line counts itself: iterate until the figure is stable
+        line = "  " + render.paint(SIZE_TEXT.format(kb), "gray", color=color)
+        text = f"{head}\n{line}\n"
+        new = f"{len(text.encode('utf-8')) / 1000:.1f}".replace(".", ",")
+        if new == kb:
+            break
+        kb = new
+    return text
+
+
 def terminal_route(view):
     """Browsers get React; terminals get the text screen returned by `view`.
 
-    `view(request, ctx, *args, **kwargs)` returns a str (or a StreamingHttpResponse),
+    `view(request, ctx, *args, **kwargs)` returns a str (or a ready response, e.g. the
+    streamed /anim or the raw /sms?brut, sent unchanged),
     with ctx = {"color": bool, "base": "https://site"}. Service errors become text
     error screens. POST answers 200 directly, never a redirect.
     """
@@ -72,8 +94,9 @@ def terminal_route(view):
         except Exception:
             logger.exception("terminal view failed: %s", request.path)
             body, status = base_screens.error("Erreur interne", 500, **ctx), 500
-        if isinstance(body, StreamingHttpResponse):
+        if isinstance(body, HttpResponseBase):
             return body
+        body = with_size_line(body, ctx["color"])
         return HttpResponse(body, status=status, content_type=TEXT)
 
     return wrapper
@@ -92,6 +115,38 @@ def home(request, ctx):
 @terminal_route
 def help_view(request, ctx):
     return base_screens.help(**ctx)
+
+
+def _sms_data() -> dict:
+    """Plain dict for terminal.screens.sms, from the existing services."""
+    c = cockpit.summary()
+    alerts = [a for a in cockpit.list_alerts(active_only=True) if a["level"] in ("danger", "warning")]
+    alerts.sort(key=lambda a: a["level"] != "danger")  # stable: danger first, newest first
+    pack = missions.pack_status()
+    m = missions.summary()
+    v = vigilance.summary()
+    explorer = vigilance.hq_report()["explorer"]
+    issues = pack["missing"] + pack["low_charge"]
+    return {
+        "day": explorer["day"], "days_total": explorer["days_total"],
+        "temperature": c["temperature"], "status": c["status"],
+        "alerts": [{"level": a["level"], "kind": a["kind"]} for a in alerts],
+        "tasks_done": m["tasks_done"], "tasks_total": m["tasks_total"],
+        "pack_ready": pack["ready"], "pack_issue": issues[0] if issues else None,
+        "vig_score": v["last_score"], "vig_total": v["last_total"], "vig_status": v["status"],
+        "time": timezone.localtime().strftime("%H:%M"),
+    }
+
+
+@terminal_route
+def sms(request, ctx):
+    data = _sms_data()
+    if "brut" in request.GET or "raw" in request.GET:
+        # The SMS itself (<= 160 chars), wrapped at the "|" separators so no line
+        # exceeds 80 columns (challenge hard rule). Join the lines to get the SMS back.
+        lines = textwrap.wrap(sms_screens.message(data), 80, break_on_hyphens=False)
+        return HttpResponse("\n".join(lines) + "\n", content_type=TEXT)
+    return sms_screens.sms(data, **ctx)
 
 
 def _stream_frames(color):
@@ -129,5 +184,6 @@ def not_found(request, *args, **kwargs):
 urlpatterns = [
     re_path(r"^$", home),
     re_path(r"^aide/?$", help_view),
+    re_path(r"^sms/?$", sms),
     re_path(r"^anim/?$", anim),
 ]

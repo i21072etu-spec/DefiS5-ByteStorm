@@ -5,6 +5,7 @@ itinerary (CONTRACT section 6). Every line stays within 80 visible columns.
 """
 
 import math
+from datetime import datetime
 
 from terminal.render import (WIDTH, bar, box, fit80, footer, header, pad, paint, plural,
                              status_badge, verdict, wrap)
@@ -40,6 +41,9 @@ SENSOR_HELP = [
 # from the table above. Drawn as "│" inside the gauge.
 WARN = {kind: (float(warn[3:]), "up" if warn.startswith(">") else "down")
         for kind, _, _, warn, _, _ in SENSOR_HELP if warn != "-"}
+
+# Danger threshold per sensor, same table: used to colour the trend sparklines.
+DANGER = {kind: float(danger[3:]) for kind, _, _, _, danger, _ in SENSOR_HELP if danger != "-"}
 
 NAV = [
     ("/cockpit", "Tableau de bord"),
@@ -166,7 +170,69 @@ def _most_severe(alerts: list[dict]) -> dict:
     return next((a for a in alerts if a["level"] == "danger"), alerts[0])
 
 
-def dashboard(d: dict, *, color: bool, base: str) -> str:
+SPARK = "▁▂▃▄▅▆▇█"
+SPARK_CELLS = 24
+TREND_LABEL = {"frequence_cardiaque": "Fréq. cardiaque"}
+
+
+def _status(kind: str, value: float) -> str:
+    """ok|warning|danger with the gauge thresholds (CONTRACT 3.1)."""
+    if kind not in WARN or value is None:
+        return "ok"
+    warn, direction = WARN[kind]
+    danger = DANGER[kind]
+    if direction == "up":
+        return "danger" if value >= danger else "warning" if value >= warn else "ok"
+    return "danger" if value <= danger else "warning" if value <= warn else "ok"
+
+
+def _buckets(points: list[dict], start: datetime, span: float, cells: int) -> list:
+    """Last value per time bucket, carried forward; None for leading empty buckets."""
+    out = [None] * cells
+    for p in points:
+        i = int((datetime.fromisoformat(p["t"]) - start).total_seconds() / span * cells)
+        out[min(max(i, 0), cells - 1)] = p["v"]
+    last = None
+    for i, v in enumerate(out):
+        last = v if v is not None else last
+        out[i] = last
+    return out
+
+
+def _sparkline(values: list, lo: float, hi: float, style: str, color: bool) -> str:
+    lead = next((i for i, v in enumerate(values) if v is not None), len(values))
+    cells = "".join(SPARK[3] if hi <= lo else SPARK[round((v - lo) / (hi - lo) * 7)]
+                    for v in values[lead:])
+    return paint("·" * lead, "gray", color=color) + paint(cells, style, color=color)
+
+
+def _trend(history: dict, color: bool) -> list[str]:
+    """'TENDANCE 24 H': one line per series, a 24-cell sparkline between min and max."""
+    hours = history["hours"]
+    stamps = [datetime.fromisoformat(p["t"]) for s in history["series"] for p in s["points"]]
+    lines = [paint(f"  TENDANCE {hours} H", "bold", "cyan", color=color)]
+    end = max(stamps, default=None)
+    for s in history["series"]:
+        label = pad(_cut(TREND_LABEL.get(s["kind"], s["label"]), 15), 16)
+        if not s["points"] or end is None:
+            lines.append("  " + label + paint("·" * SPARK_CELLS, "gray", color=color)
+                         + paint("  aucune mesure", "gray", color=color))
+            continue
+        span = hours * 3600
+        start = end.timestamp() - span
+        values = _buckets(s["points"], datetime.fromtimestamp(start, end.tzinfo), span,
+                          SPARK_CELLS)
+        status = _status(s["kind"], s["last"])
+        style = STATUS_STYLE.get(status, "white")
+        text = f"  min {_num(s['min'])} · max {_num(s['max'])} {s['unit']}"
+        word = "" if status == "ok" else "  " + paint(LEVEL_LABEL[status], style, "bold",
+                                                      color=color)
+        lines.append("  " + label + _sparkline(values, s["min"], s["max"], style, color)
+                     + text + word)
+    return lines
+
+
+def dashboard(d: dict, *, color: bool, base: str, history: dict | None = None) -> str:
     alerts = d["alerts_active"]
     status = _worst([r["status"] for r in d["readings"]] + [a["level"] for a in alerts])
     lines = header("COCKPIT", f"relevé {_time(d['updated_at'])}", color=color)
@@ -193,6 +259,10 @@ def dashboard(d: dict, *, color: bool, base: str) -> str:
     lines += _readings_grid(d["readings"], color)
     lines[-1] = paint(GAUGE_LEGEND, "gray", color=color)
     lines.append("")
+
+    if history is not None:
+        lines += _trend(history, color)
+        lines.append("")
 
     lines.append(paint("  MÉTÉO", "bold", "cyan", color=color))
     lines += _forecast(d["forecast"], color)

@@ -1,0 +1,18 @@
+NAMIB · SMS SATELLITE                                         160 caractères max
+
+  La liaison Iridium de l'explorateur ne passe que du texte : tout l'état
+  de la mission tient dans un SMS de 160 caractères au plus.
+
+┌─ MESSAGE ────────────────────────────────────────────────────────────────────┐
+│ NAMIB J16/121 47.2°C DANGER | ALERTES 2: serpent,chaleur | TACHES 2/7 | SAC  │
+│ KO Trousse | VIGIL 2/3 FATIGUE | 23:41                                       │
+└──────────────────────────────────────────────────────────────────────────────┘
+  114/160 caractères
+
+  Texte brut seul, à transmettre à une passerelle SMS :
+  curl -sL "http://127.0.0.1:8101/sms?brut"
+
+────────────────────────────────────────────────────────────────────────────────
+  curl -sL http://127.0.0.1:8101/qg                                Rapport au QG
+  curl -sL http://127.0.0.1:8101/                                        Accueil
+  Cette page : 1,4 Ko · lisible par liaison satellite.

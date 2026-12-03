@@ -45,6 +45,7 @@ ROUTES = [
     ("GET", "/vigilance", None, 200),
     ("POST", "/vigilance", {"reponses": "b,a,a"}, 200),
     ("GET", "/qg", None, 200),
+    ("GET", "/sms", None, 200),
     ("GET", "/nimporte/quoi", None, 404),
 ]
 CORE = {"/", "/aide", "/nimporte/quoi"}
@@ -174,3 +175,37 @@ class TerminalRouteTests(TestCase):
         text = b"".join(response.streaming_content).decode("utf-8")
         self.assertLess(time.monotonic() - start, 10.0)
         self.assertTrue(text.endswith("\n"))
+
+    def test_page_size_line(self):
+        size_re = re.compile(r"^  Cette page : \d+,\d Ko · lisible par liaison satellite\.$")
+        for path in ("/", "/cockpit", "/missions", "/nimporte/quoi", "/sms"):
+            for query in ("", "?T"):
+                with self.subTest(path=path, query=query):
+                    response, _ = self.request("GET", path + query)
+                    text = response.content.decode("utf-8")
+                    plain = ANSI_RE.sub("", text)
+                    self.assertTrue(text.endswith("\n"))
+                    self.assertRegex(plain.split("\n")[-2], size_re)
+                    self.assertEqual(plain.count("Cette page :"), 1)
+                    kb = float(plain.split(" : ")[-1].split(" Ko")[0].replace(",", "."))
+                    self.assertAlmostEqual(kb, len(response.content) / 1000, delta=0.051)
+                    if query == "":
+                        self.assertTrue(text.endswith(render.RESET + "\n"))
+                    else:
+                        self.assertNotIn("\x1b", text)
+
+    def test_no_size_line_on_anim_and_raw_sms(self):
+        """?brut is the SMS payload (<= 160 chars), wrapped at 80 columns."""
+        response = self.client.get("/anim?T", **CURL)
+        self.assertNotIn("Cette page", b"".join(response.streaming_content).decode("utf-8"))
+        for query in ("?brut", "?brut&T", "?raw"):
+            response, _ = self.request("GET", "/sms" + query)
+            text = response.content.decode("utf-8")
+            self.assertNotIn("Cette page", text)
+            self.assertNotIn("\x1b", text)
+            lines = text.rstrip("\n").split("\n")
+            self.assertTrue(text.endswith("\n"))
+            self.assertTrue(text.startswith("NAMIB J"))
+            self.assertLessEqual(len(lines), 2)
+            self.assertTrue(all(len(line) <= 80 for line in lines))
+            self.assertLessEqual(len(" ".join(lines)), 160)

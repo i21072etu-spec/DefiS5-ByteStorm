@@ -112,3 +112,48 @@ class CockpitScreenTests(ScreenAssertions, TestCase):
         wps = load_fixture("cockpit", "itinerary")
         self.assertAlmostEqual(scr._km(wps[0], wps[0]), 0.0)
         self.assertTrue(30 < scr._km(wps[0], wps[1]) < 50)
+
+
+class CockpitTrendTests(ScreenAssertions, TestCase):
+    SPARK_RE = r"[·▁▂▃▄▅▆▇█]{24}"
+
+    def _text(self, history, color=False, base=LONG_BASE):
+        return scr.dashboard(load_fixture("cockpit", "dashboard"), color=color, base=base,
+                             history=history)
+
+    def test_block(self):
+        import re
+
+        for color in (True, False):
+            text = self._text(load_fixture("cockpit", "history"), color=color)
+            self.assertScreenOk(text, color=color)
+        lines = render.strip_ansi(self._text(load_fixture("cockpit", "history"))).split("\n")
+        top = lines.index("  TENDANCE 24 H")
+        block = lines[top + 1:top + 4]
+        self.assertEqual(lines[top + 4], "")
+        self.assertEqual(len(block), 3)
+        for line, label in zip(block, ("Température", "Hydratation", "Fréq. cardiaque")):
+            self.assertTrue(line.startswith("  " + label), line)
+            sparks = re.findall(self.SPARK_RE, line)
+            self.assertEqual(len(sparks), 1, line)
+            self.assertEqual(len(line[18:].split(" ")[0]), 24, line)
+            self.assertIn("min ", line)
+        self.assertIn("°C  ATTENTION", block[0])  # 47.2 °C: status word, never colour only
+        self.assertNotIn("ATTENTION", block[1])
+        self.assertLess(lines.index("  TENDANCE 24 H"), lines.index("  MÉTÉO"))
+        self.assertTrue(any("DANGER" in line and "n°12" in line for line in lines[:12]))
+
+    def test_without_history_and_edge_cases(self):
+        self.assertNotIn("TENDANCE", scr.dashboard(load_fixture("cockpit", "dashboard"),
+                                                   color=False, base=LONG_BASE))
+        h = load_fixture("cockpit", "history")
+        h["series"][1].update(points=[], min=None, max=None, last=None)
+        flat = h["series"][2]
+        flat["points"] = [{**p, "v": 200} for p in flat["points"]]
+        flat.update(min=200, max=200, last=200)
+        for base in (SHORT_BASE, LONG_BASE):
+            for color in (True, False):
+                self.assertScreenOk(self._text(h, color=color, base=base), color=color)
+        text = self._text(h)
+        self.assertIn("aucune mesure", text)
+        self.assertIn("DANGER", text.split("TENDANCE")[1].split("\n")[3])

@@ -5,6 +5,7 @@ GET  /api/cockpit/alertes/?actives=1     list_alerts(active_only)
 POST /api/cockpit/alertes/<id>/  {}      acknowledge_alert
 POST /api/cockpit/capteurs/  {"kind", "value"}   push_reading
 GET  /api/cockpit/itineraire/            itinerary()
+GET  /api/cockpit/historique/?heures=24  history(hours), heures clamped to 1..96
 """
 
 from django.urls import path
@@ -47,10 +48,21 @@ class ItineraryView(APIView):
         return Response(svc.itinerary())
 
 
+class HistoryView(APIView):
+    @service_errors
+    def get(self, request):
+        try:
+            hours = int(request.query_params.get("heures", 24))
+        except (TypeError, ValueError):
+            hours = 24
+        return Response(svc.history(max(1, min(hours, 96))))
+
+
 urlpatterns = [
     path("cockpit/", DashboardView.as_view()),
     path("cockpit/alertes/", AlertListView.as_view()),
     path("cockpit/alertes/<int:alert_id>/", AlertAckView.as_view()),
     path("cockpit/capteurs/", SensorView.as_view()),
     path("cockpit/itineraire/", ItineraryView.as_view()),
+    path("cockpit/historique/", HistoryView.as_view()),
 ]
